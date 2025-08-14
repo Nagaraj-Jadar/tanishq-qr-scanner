@@ -130,7 +130,7 @@ export default function Recording() {
 
       {/* Main video area */}
       <div className="relative z-10 px-5 mb-6">
-        <div className="relative w-full h-[686px] rounded-[25px] overflow-hidden bg-black">
+        <div className="relative w-full h-[600px] rounded-[25px] overflow-hidden bg-black">
           {/* Live video stream */}
           <video
             ref={videoRef}
