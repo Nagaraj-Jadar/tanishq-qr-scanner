@@ -1,61 +1,76 @@
-import { DemoResponse } from "@shared/api";
-import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import StatusBar from "@/components/StatusBar";
+import TanishqLogo from "@/components/TanishqLogo";
+import GradientButton from "@/components/GradientButton";
+import BackgroundGradients from "@/components/BackgroundGradients";
 
 export default function Index() {
-  const [exampleFromServer, setExampleFromServer] = useState("");
-  // Fetch users on component mount
-  useEffect(() => {
-    fetchDemo();
-  }, []);
+  const navigate = useNavigate();
 
-  // Example of how to fetch data from the server (if needed)
-  const fetchDemo = async () => {
-    try {
-      const response = await fetch("/api/demo");
-      const data = (await response.json()) as DemoResponse;
-      setExampleFromServer(data.message);
-    } catch (error) {
-      console.error("Error fetching hello:", error);
-    }
+  const handleStartCreating = () => {
+    // Navigate to camera interface when ready
+    console.log("Start creating video");
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
-      <div className="text-center">
-        {/* TODO: FUSION_GENERATION_APP_PLACEHOLDER replace everything here with the actual app! */}
-        <h1 className="text-2xl font-semibold text-slate-800 flex items-center justify-center gap-3">
-          <svg
-            className="animate-spin h-8 w-8 text-slate-400"
-            viewBox="0 0 50 50"
-          >
-            <circle
-              className="opacity-30"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-            />
-            <circle
-              className="text-slate-600"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-              strokeDasharray="100"
-              strokeDashoffset="75"
-            />
-          </svg>
-          Generating your app...
+    <div className="relative min-h-screen bg-white text-tanishq-primary-600 overflow-hidden">
+      {/* Background gradients */}
+      <BackgroundGradients />
+
+      {/* Status bar */}
+      <StatusBar />
+
+      {/* Main content container */}
+      <div className="relative z-10 flex flex-col items-center px-6 pt-8">
+        {/* Logo */}
+        <div className="mb-8">
+          <TanishqLogo className="w-36 h-28 text-tanishq-primary-500" />
+        </div>
+
+        {/* Main heading */}
+        <h1 className="text-2xl text-center text-tanishq-primary-500 font-fraunces font-normal leading-[128%] tracking-[-0.48px] capitalize max-w-[293px] mb-8">
+          Send A Heartfelt Video Wish To Your Loved Ones.
         </h1>
-        <p className="mt-4 text-slate-600 max-w-md">
-          Watch the chat on the left for updates that might need your attention
-          to finish generating
+
+        {/* Hero image container */}
+        <div className="relative mb-8">
+          <div className="w-[338px] h-[252px] rounded-[20px] border-2 border-tanishq-primary-600 overflow-hidden">
+            <img
+              src="https://api.builder.io/api/v1/image/assets/TEMP/870e006bad4539378f17d604125fc044854d1d48?width=2172"
+              alt="Couple sharing heartfelt moment"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+
+        {/* Description text */}
+        <p className="text-base text-center text-tanishq-primary-500 font-ibm-plex-sans font-normal leading-[148%] tracking-[-0.32px] max-w-[291px] mb-12">
+          Express your love and heartfelt emotions to those who matter most.
         </p>
-        <p className="mt-4 hidden max-w-md">{exampleFromServer}</p>
+
+        {/* CTA Button */}
+        <GradientButton
+          onClick={handleStartCreating}
+          className="w-full max-w-[292px]"
+          icon={
+            <svg
+              className="w-5 h-5"
+              viewBox="0 0 21 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 5L13 10L8 15"
+                stroke="white"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          }
+        >
+          Start Creating Video
+        </GradientButton>
       </div>
     </div>
   );
