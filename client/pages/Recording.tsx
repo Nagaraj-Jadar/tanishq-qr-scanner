@@ -79,6 +79,11 @@ export default function Recording() {
 
         recorder.onstop = () => {
           setRecordedChunks(chunks);
+          // Create blob and save to context
+          const videoBlob = new Blob(chunks, { type: 'video/webm' });
+          const videoUrl = URL.createObjectURL(videoBlob);
+          setRecordedVideoBlob(videoBlob);
+          setRecordedVideoUrl(videoUrl);
         };
 
         recorder.start();
