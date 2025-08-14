@@ -7,6 +7,7 @@ import BackgroundGradients from "@/components/BackgroundGradients";
 
 export default function Recording() {
   const navigate = useNavigate();
+  const { setRecordedVideoBlob, setRecordedVideoUrl } = useVideo();
   const [isRecording, setIsRecording] = useState(false);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
   const [stream, setStream] = useState<MediaStream | null>(null);
