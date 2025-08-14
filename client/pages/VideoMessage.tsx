@@ -13,7 +13,7 @@ export default function VideoMessage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-white text-tanishq-primary-500 overflow-hidden">
+    <div className="relative min-h-screen bg-white text-tanishq-primary-500 overflow-hidden max-w-md mx-auto">
       {/* Background gradients */}
       <BackgroundGradients />
 
