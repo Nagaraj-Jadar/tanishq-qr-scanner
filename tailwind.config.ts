@@ -13,6 +13,11 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        'fraunces': ['Fraunces', 'serif'],
+        'ibm-plex-sans': ['IBM Plex Sans', 'sans-serif'],
+        'sans-serif-collection': ['Sans Serif Collection', 'system-ui', 'sans-serif'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
