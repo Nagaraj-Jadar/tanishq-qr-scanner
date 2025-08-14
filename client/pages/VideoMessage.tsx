@@ -62,6 +62,9 @@ export default function VideoMessage() {
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
                   onEnded={() => setIsPlaying(false)}
+                  preload="metadata"
+                  playsInline
+                  disablePictureInPicture
                 />
 
                 {/* Play button overlay */}
