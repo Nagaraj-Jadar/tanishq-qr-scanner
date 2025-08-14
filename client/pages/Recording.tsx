@@ -125,35 +125,76 @@ export default function Recording() {
 
       {/* Main video area */}
       <div className="relative z-10 px-5 mb-6">
-        <div className="relative w-full h-[686px] rounded-[25px] overflow-hidden bg-gradient-to-b from-amber-400 to-amber-600">
-          {/* Placeholder for video stream */}
-          <img
-            src="https://api.builder.io/api/v1/image/assets/TEMP/8a8656337cf6c01e051213d0ec5aee88eee38fe7?width=710"
-            alt="Video recording"
+        <div className="relative w-full h-[686px] rounded-[25px] overflow-hidden bg-black">
+          {/* Live video stream */}
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
             className="w-full h-full object-cover"
+            style={{ transform: isFrontCamera ? 'scaleX(-1)' : 'scaleX(1)' }}
           />
-          
+
+          {/* Camera error message */}
+          {cameraError && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+              <div className="text-white text-center p-4">
+                <p className="mb-2">{cameraError}</p>
+                <button
+                  onClick={startCamera}
+                  className="px-4 py-2 bg-tanishq-primary-400 text-white rounded-lg"
+                >
+                  Try Again
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Recording indicator */}
+          {isRecording && (
+            <div className="absolute top-6 left-6 flex items-center gap-2">
+              <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+              <span className="text-white text-sm font-medium">REC</span>
+            </div>
+          )}
+
           {/* Camera switch button */}
-          <div className="absolute top-[615px] right-6">
-            <button className="w-12 h-12 rounded-full bg-tanishq-primary-400/20 flex items-center justify-center">
+          <div className="absolute bottom-6 right-6">
+            <button
+              onClick={handleFlipCamera}
+              className="w-12 h-12 rounded-full bg-tanishq-primary-400/20 flex items-center justify-center hover:bg-tanishq-primary-400/30 transition-colors"
+              disabled={!stream}
+            >
               <svg
                 className="w-7 h-7 text-tanishq-primary-400"
                 viewBox="0 0 30 30"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M26.25 13.8C28.6631 15.1669 29.9962 16.9257 30 18.75C30 21.105 28.0519 22.9782 25.3425 24.2438C23.0662 25.305 20.1225 25.9688 16.875 26.1619V24.2869C19.8787 24.0919 22.575 23.4657 24.5475 22.5432C26.925 21.4332 28.125 20.0194 28.125 18.75C28.1185 17.7345 27.4706 16.7386 26.25 15.8682V13.8ZM3.75 13.8019V15.8644C2.52715 16.7365 1.87915 17.7345 1.875 18.7519C1.875 20.0194 3.075 21.4332 5.4525 22.5432C6.55688 23.0588 7.8975 23.4788 9.375 23.7938V25.725C7.61813 25.3819 6.02063 24.8794 4.6575 24.2438C1.95 22.9782 0 21.105 0 18.75C0.00562477 16.9275 1.33875 15.1688 3.75 13.8019Z"
-                  fill="currentColor"
-                />
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M16.875 20.625V30L10.3125 25.3125L16.875 20.625Z"
-                  fill="currentColor"
-                />
+                <g clipPath="url(#clip0_1_543)">
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M26.25 13.8C28.6631 15.1669 29.9962 16.9257 30 18.75C30 21.105 28.0519 22.9782 25.3425 24.2438C23.0662 25.305 20.1225 25.9688 16.875 26.1619V24.2869C19.8787 24.0919 22.575 23.4657 24.5475 22.5432C26.925 21.4332 28.125 20.0194 28.125 18.75C28.1185 17.7345 27.4706 16.7386 26.25 15.8682V13.8ZM3.75 13.8019V15.8644C2.52715 16.7365 1.87915 17.7345 1.875 18.7519C1.875 20.0194 3.075 21.4332 5.4525 22.5432C6.55688 23.0588 7.8975 23.4788 9.375 23.7938V25.725C7.61813 25.3819 6.02063 24.8794 4.6575 24.2438C1.95 22.9782 0 21.105 0 18.75C0.00562477 16.9275 1.33875 15.1688 3.75 13.8019Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M16.875 20.625V30L10.3125 25.3125L16.875 20.625Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M20.625 0V1.92188C22.0312 1.95562 23.2687 2.05312 24.2587 2.59687C24.9881 3.01369 25.5447 3.67729 25.8281 4.46812C26.1375 5.28937 26.25 6.26813 26.25 7.5V15C26.25 16.2337 26.1375 17.2106 25.8281 18.0319C25.5206 18.855 24.9637 19.5131 24.2587 19.9031C22.8469 20.6831 21.12 20.5969 18.7613 20.625H11.2388C8.88 20.5969 7.15313 20.6812 5.74125 19.9031C5.01115 19.4867 4.4539 18.823 4.17 18.0319C3.8625 17.2106 3.75 16.2319 3.75 15V7.5C3.75 6.26625 3.8625 5.28937 4.17188 4.46812C4.45531 3.67729 5.01186 3.01369 5.74125 2.59687C7.15313 1.81687 8.88 1.90313 11.2388 1.875H16.875V0H20.625Z"
+                    fill="currentColor"
+                  />
+                </g>
+                <defs>
+                  <clipPath id="clip0_1_543">
+                    <rect width="30" height="30" fill="white" transform="matrix(-1 0 0 1 30 0)"/>
+                  </clipPath>
+                </defs>
               </svg>
             </button>
           </div>
