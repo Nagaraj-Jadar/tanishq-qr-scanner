@@ -8,8 +8,7 @@ export default function Index() {
   const navigate = useNavigate();
 
   const handleStartCreating = () => {
-    // Navigate to camera interface when ready
-    console.log("Start creating video");
+    navigate("/recording");
   };
 
   return (
