@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useVideo } from "@/contexts/VideoContext";
 import StatusBar from "@/components/StatusBar";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
