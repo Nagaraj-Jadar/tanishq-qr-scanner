@@ -7,6 +7,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
+import Recording from "./pages/Recording";
+import VideoMessage from "./pages/VideoMessage";
+import UserForm from "./pages/UserForm";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
