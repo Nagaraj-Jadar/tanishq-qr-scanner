@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import StatusBar from "@/components/StatusBar";
 import TanishqLogo from "@/components/TanishqLogo";
@@ -7,14 +7,107 @@ import BackgroundGradients from "@/components/BackgroundGradients";
 export default function Recording() {
   const navigate = useNavigate();
   const [isRecording, setIsRecording] = useState(false);
+  const [isFrontCamera, setIsFrontCamera] = useState(true);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [recordedChunks, setRecordedChunks] = useState<Blob[]>([]);
+  const [cameraError, setCameraError] = useState<string | null>(null);
 
-  const handleToggleRecording = () => {
-    setIsRecording(!isRecording);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Initialize camera on component mount
+  useEffect(() => {
+    startCamera();
+    return () => {
+      // Cleanup on unmount
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [isFrontCamera]);
+
+  const startCamera = async () => {
+    try {
+      setCameraError(null);
+
+      // Stop existing stream
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+
+      const constraints = {
+        video: {
+          facingMode: isFrontCamera ? "user" : "environment",
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: true
+      };
+
+      const newStream = await navigator.mediaDevices.getUserMedia(constraints);
+      setStream(newStream);
+
+      if (videoRef.current) {
+        videoRef.current.srcObject = newStream;
+      }
+    } catch (error) {
+      console.error("Error accessing camera:", error);
+      setCameraError("Unable to access camera. Please check permissions.");
+    }
+  };
+
+  const handleFlipCamera = () => {
+    setIsFrontCamera(!isFrontCamera);
+  };
+
+  const handleToggleRecording = async () => {
+    if (!stream) return;
+
+    if (!isRecording) {
+      // Start recording
+      try {
+        const recorder = new MediaRecorder(stream);
+        const chunks: Blob[] = [];
+
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            chunks.push(event.data);
+          }
+        };
+
+        recorder.onstop = () => {
+          setRecordedChunks(chunks);
+        };
+
+        recorder.start();
+        setMediaRecorder(recorder);
+        setIsRecording(true);
+      } catch (error) {
+        console.error("Error starting recording:", error);
+      }
+    } else {
+      // Pause recording
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.pause();
+        setIsRecording(false);
+      } else if (mediaRecorder && mediaRecorder.state === "paused") {
+        mediaRecorder.resume();
+        setIsRecording(true);
+      }
+    }
   };
 
   const handleStopRecording = () => {
-    setIsRecording(false);
-    // Navigate to preview or next step
+    if (mediaRecorder) {
+      mediaRecorder.stop();
+      setIsRecording(false);
+      setMediaRecorder(null);
+
+      // Navigate to next step after recording is complete
+      setTimeout(() => {
+        navigate("/form");
+      }, 1000);
+    }
   };
 
   return (
