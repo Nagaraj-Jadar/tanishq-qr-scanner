@@ -18,7 +18,7 @@ export default function Recording() {
   };
 
   return (
-    <div className="relative min-h-screen bg-white text-tanishq-primary-600 overflow-hidden">
+    <div className="relative min-h-screen bg-white text-tanishq-primary-600 overflow-hidden max-w-md mx-auto">
       {/* Background gradients */}
       <BackgroundGradients />
 
