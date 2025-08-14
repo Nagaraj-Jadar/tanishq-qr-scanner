@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useVideo } from "@/contexts/VideoContext";
-import StatusBar from "@/components/StatusBar";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
 
@@ -121,9 +120,6 @@ export default function UserForm() {
       {/* Background gradients */}
       <BackgroundGradients />
 
-      {/* Status bar */}
-      <StatusBar />
-
       {/* Main content */}
       <div className="relative z-10 flex flex-col items-center px-6 pt-4">
         {/* Logo */}
@@ -143,9 +139,8 @@ export default function UserForm() {
             {/* Name input */}
             <div className="space-y-1">
               <div
-                className={`flex items-center gap-3 px-5 py-3 border rounded-full ${
-                  errors.name ? "border-red-500" : "border-tanishq-primary-400"
-                }`}
+                className={`flex items-center gap-3 px-5 py-3 border rounded-full ${errors.name ? "border-red-500" : "border-tanishq-primary-400"
+                  }`}
               >
                 <svg
                   className="w-3 h-4 text-tanishq-neutral-600 flex-shrink-0"
@@ -164,9 +159,8 @@ export default function UserForm() {
                   placeholder="Type your name"
                   value={formData.name}
                   onChange={(e) => handleInputChange("name", e.target.value)}
-                  className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 ${
-                    errors.name ? "text-red-600" : "text-tanishq-neutral-500"
-                  }`}
+                  className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 ${errors.name ? "text-red-600" : "text-tanishq-neutral-500"
+                    }`}
                 />
               </div>
               {errors.name && (
@@ -177,9 +171,8 @@ export default function UserForm() {
             {/* Phone input */}
             <div className="space-y-1">
               <div
-                className={`flex items-center gap-3 px-5 py-3 border rounded-full ${
-                  errors.phone ? "border-red-500" : "border-tanishq-primary-400"
-                }`}
+                className={`flex items-center gap-3 px-5 py-3 border rounded-full ${errors.phone ? "border-red-500" : "border-tanishq-primary-400"
+                  }`}
               >
                 <svg
                   className="w-4 h-4 text-tanishq-neutral-600 flex-shrink-0"
@@ -198,9 +191,8 @@ export default function UserForm() {
                   placeholder="Type your phone number here"
                   value={formData.phone}
                   onChange={(e) => handleInputChange("phone", e.target.value)}
-                  className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 ${
-                    errors.phone ? "text-red-600" : "text-tanishq-neutral-500"
-                  }`}
+                  className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 ${errors.phone ? "text-red-600" : "text-tanishq-neutral-500"
+                    }`}
                 />
               </div>
               {errors.phone && (
@@ -211,11 +203,10 @@ export default function UserForm() {
             {/* Message textarea */}
             <div className="space-y-1">
               <div
-                className={`flex items-start gap-3 p-5 border rounded-md ${
-                  errors.message
-                    ? "border-red-500"
-                    : "border-tanishq-primary-500"
-                }`}
+                className={`flex items-start gap-3 p-5 border rounded-md ${errors.message
+                  ? "border-red-500"
+                  : "border-tanishq-primary-500"
+                  }`}
               >
                 <svg
                   className="w-6 h-4 text-tanishq-neutral-600 mt-1 flex-shrink-0"
@@ -240,9 +231,8 @@ export default function UserForm() {
                   value={formData.message}
                   onChange={(e) => handleInputChange("message", e.target.value)}
                   rows={3}
-                  className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 resize-none ${
-                    errors.message ? "text-red-600" : "text-tanishq-neutral-500"
-                  }`}
+                  className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 resize-none ${errors.message ? "text-red-600" : "text-tanishq-neutral-500"
+                    }`}
                 />
               </div>
               {errors.message && (

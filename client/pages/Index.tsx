@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import StatusBar from "@/components/StatusBar";
 import TanishqLogo from "@/components/TanishqLogo";
 import GradientButton from "@/components/GradientButton";
 import BackgroundGradients from "@/components/BackgroundGradients";
@@ -15,9 +14,6 @@ export default function Index() {
     <div className="relative min-h-screen bg-white text-tanishq-primary-600 overflow-hidden max-w-md mx-auto">
       {/* Background gradients */}
       <BackgroundGradients />
-
-      {/* Status bar */}
-      <StatusBar />
 
       {/* Main content container */}
       <div className="relative z-10 flex flex-col items-center px-4 sm:px-6 pt-4 sm:pt-8">

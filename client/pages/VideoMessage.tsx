@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useVideo } from "@/contexts/VideoContext";
-import StatusBar from "@/components/StatusBar";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
 
@@ -33,9 +32,6 @@ export default function VideoMessage() {
     <div className="relative min-h-screen bg-white text-tanishq-primary-500 overflow-hidden max-w-md mx-auto">
       {/* Background gradients */}
       <BackgroundGradients />
-
-      {/* Status bar */}
-      <StatusBar />
 
       {/* Logo */}
       <div className="relative z-10 flex justify-center pt-4 mb-6">
