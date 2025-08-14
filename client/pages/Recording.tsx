@@ -203,12 +203,17 @@ export default function Recording() {
 
       {/* Bottom controls */}
       <div className="relative z-10 flex items-center justify-center gap-10 px-6">
-        {/* Pause/Play button */}
+        {/* Start/Pause Recording button */}
         <button
           onClick={handleToggleRecording}
-          className="flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-r from-tanishq-primary-600/24 to-tanishq-primary-400/24"
+          disabled={!stream}
+          className="flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-r from-tanishq-primary-600/24 to-tanishq-primary-400/24 disabled:opacity-50 disabled:cursor-not-allowed hover:from-tanishq-primary-600/30 hover:to-tanishq-primary-400/30 transition-all"
         >
-          {isRecording ? (
+          {!mediaRecorder || mediaRecorder.state === "inactive" ? (
+            // Record icon
+            <div className="w-6 h-6 bg-red-500 rounded-full"></div>
+          ) : isRecording ? (
+            // Pause icon
             <svg className="w-7 h-7 text-tanishq-primary-400" viewBox="0 0 60 60" fill="none">
               <path
                 d="M24.8333 22C24.2145 22 23.621 22.2408 23.1834 22.6695C22.7458 23.0981 22.5 23.6795 22.5 24.2857V35.7143C22.5 36.3205 22.7458 36.9019 23.1834 37.3305C23.621 37.7592 24.2145 38 24.8333 38C25.4522 38 26.0457 37.7592 26.4832 37.3305C26.9208 36.9019 27.1667 36.3205 27.1667 35.7143V24.2857C27.1667 23.6795 26.9208 23.0981 26.4832 22.6695C26.0457 22.2408 25.4522 22 24.8333 22ZM34.1667 22C33.5478 22 32.9543 22.2408 32.5168 22.6695C32.0792 23.0981 31.8333 23.6795 31.8333 24.2857V35.7143C31.8333 36.3205 32.0792 36.9019 32.5168 37.3305C32.9543 37.7592 33.5478 38 34.1667 38C34.7855 38 35.379 37.7592 35.8166 37.3305C36.2542 36.9019 36.5 36.3205 36.5 35.7143V24.2857C36.5 23.6795 36.2542 23.0981 35.8166 22.6695C35.379 22.2408 34.7855 22 34.1667 22Z"
@@ -216,6 +221,7 @@ export default function Recording() {
               />
             </svg>
           ) : (
+            // Resume/Play icon
             <svg className="w-7 h-7 text-tanishq-primary-400" viewBox="0 0 60 60" fill="none">
               <path
                 d="M22 21.62V38.38C22 39.658 23.2863 40.4345 24.277 39.7389L36.3125 31.3589C37.2292 30.728 37.2292 29.272 36.3125 28.6249L24.277 20.2611C23.2863 19.5655 22 20.342 22 21.62Z"
@@ -225,10 +231,11 @@ export default function Recording() {
           )}
         </button>
 
-        {/* Record/Stop button */}
+        {/* Stop Recording button */}
         <button
           onClick={handleStopRecording}
-          className="flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-r from-tanishq-primary-600/24 to-tanishq-primary-400/24"
+          disabled={!mediaRecorder || mediaRecorder.state === "inactive"}
+          className="flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-r from-tanishq-primary-600/24 to-tanishq-primary-400/24 disabled:opacity-50 disabled:cursor-not-allowed hover:from-tanishq-primary-600/30 hover:to-tanishq-primary-400/30 transition-all"
         >
           <svg className="w-7 h-7 text-tanishq-primary-400" viewBox="0 0 60 60" fill="none">
             <path
