@@ -51,31 +51,41 @@ export default function VideoMessage() {
 
         {/* Video container */}
         <div className="relative w-60 h-96 mb-6">
-          <div className="w-full h-full rounded-[25px] overflow-hidden bg-gradient-to-b from-amber-400 to-amber-600">
-            <img
-              src="https://api.builder.io/api/v1/image/assets/TEMP/37a2d126d2fa4eb34054db658093327b252d6e65?width=480"
-              alt="Video message from Gowri"
-              className="w-full h-full object-cover"
-            />
-            
-            {/* Play button overlay */}
-            <button
-              onClick={handlePlayPause}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <div className="w-20 h-20 rounded-full bg-tanishq-primary-600/20 flex items-center justify-center">
-                {!isPlaying ? (
-                  <svg className="w-6 h-6 text-tanishq-primary-400 ml-1" viewBox="0 0 84 83" fill="none">
-                    <path
-                      d="M30.4255 32.2356V51.5095C30.4255 52.9793 31.9692 53.8723 33.1579 53.0723L47.6005 43.4353C48.7005 42.7097 48.7005 41.0354 47.6005 40.2912L33.1579 30.6728C31.9692 29.8729 30.4255 30.7659 30.4255 32.2356Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                ) : (
-                  <div className="w-4 h-6 bg-tanishq-primary-400 rounded-sm"></div>
+          <div className="w-full h-full rounded-[25px] overflow-hidden bg-black">
+            {recordedVideoUrl ? (
+              <>
+                <video
+                  ref={videoRef}
+                  src={recordedVideoUrl}
+                  className="w-full h-full object-cover"
+                  onClick={handlePlayPause}
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={() => setIsPlaying(false)}
+                />
+
+                {/* Play button overlay */}
+                {!isPlaying && (
+                  <button
+                    onClick={handlePlayPause}
+                    className="absolute inset-0 flex items-center justify-center bg-black/20"
+                  >
+                    <div className="w-20 h-20 rounded-full bg-tanishq-primary-600/20 flex items-center justify-center">
+                      <svg className="w-6 h-6 text-tanishq-primary-400 ml-1" viewBox="0 0 84 83" fill="none">
+                        <path
+                          d="M30.4255 32.2356V51.5095C30.4255 52.9793 31.9692 53.8723 33.1579 53.0723L47.6005 43.4353C48.7005 42.7097 48.7005 41.0354 47.6005 40.2912L33.1579 30.6728C31.9692 29.8729 30.4255 30.7659 30.4255 32.2356Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </div>
+                  </button>
                 )}
+              </>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-tanishq-primary-25">
+                <p className="text-tanishq-primary-500 text-center">No video recorded</p>
               </div>
-            </button>
+            )}
           </div>
         </div>
 
