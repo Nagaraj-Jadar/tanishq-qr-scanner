@@ -1,0 +1,109 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import StatusBar from "@/components/StatusBar";
+import TanishqLogo from "@/components/TanishqLogo";
+import BackgroundGradients from "@/components/BackgroundGradients";
+
+export default function Recording() {
+  const navigate = useNavigate();
+  const [isRecording, setIsRecording] = useState(false);
+
+  const handleToggleRecording = () => {
+    setIsRecording(!isRecording);
+  };
+
+  const handleStopRecording = () => {
+    setIsRecording(false);
+    // Navigate to preview or next step
+  };
+
+  return (
+    <div className="relative min-h-screen bg-white text-tanishq-primary-600 overflow-hidden">
+      {/* Background gradients */}
+      <BackgroundGradients />
+
+      {/* Status bar */}
+      <StatusBar />
+
+      {/* Logo */}
+      <div className="relative z-10 flex justify-center pt-4 mb-6">
+        <TanishqLogo className="w-20 h-15 text-tanishq-primary-400" />
+      </div>
+
+      {/* Main video area */}
+      <div className="relative z-10 px-5 mb-6">
+        <div className="relative w-full h-[686px] rounded-[25px] overflow-hidden bg-gradient-to-b from-amber-400 to-amber-600">
+          {/* Placeholder for video stream */}
+          <img
+            src="https://api.builder.io/api/v1/image/assets/TEMP/8a8656337cf6c01e051213d0ec5aee88eee38fe7?width=710"
+            alt="Video recording"
+            className="w-full h-full object-cover"
+          />
+          
+          {/* Camera switch button */}
+          <div className="absolute top-[615px] right-6">
+            <button className="w-12 h-12 rounded-full bg-tanishq-primary-400/20 flex items-center justify-center">
+              <svg
+                className="w-7 h-7 text-tanishq-primary-400"
+                viewBox="0 0 30 30"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M26.25 13.8C28.6631 15.1669 29.9962 16.9257 30 18.75C30 21.105 28.0519 22.9782 25.3425 24.2438C23.0662 25.305 20.1225 25.9688 16.875 26.1619V24.2869C19.8787 24.0919 22.575 23.4657 24.5475 22.5432C26.925 21.4332 28.125 20.0194 28.125 18.75C28.1185 17.7345 27.4706 16.7386 26.25 15.8682V13.8ZM3.75 13.8019V15.8644C2.52715 16.7365 1.87915 17.7345 1.875 18.7519C1.875 20.0194 3.075 21.4332 5.4525 22.5432C6.55688 23.0588 7.8975 23.4788 9.375 23.7938V25.725C7.61813 25.3819 6.02063 24.8794 4.6575 24.2438C1.95 22.9782 0 21.105 0 18.75C0.00562477 16.9275 1.33875 15.1688 3.75 13.8019Z"
+                  fill="currentColor"
+                />
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M16.875 20.625V30L10.3125 25.3125L16.875 20.625Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom controls */}
+      <div className="relative z-10 flex items-center justify-center gap-10 px-6">
+        {/* Pause/Play button */}
+        <button
+          onClick={handleToggleRecording}
+          className="flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-r from-tanishq-primary-600/24 to-tanishq-primary-400/24"
+        >
+          {isRecording ? (
+            <svg className="w-7 h-7 text-tanishq-primary-400" viewBox="0 0 60 60" fill="none">
+              <path
+                d="M24.8333 22C24.2145 22 23.621 22.2408 23.1834 22.6695C22.7458 23.0981 22.5 23.6795 22.5 24.2857V35.7143C22.5 36.3205 22.7458 36.9019 23.1834 37.3305C23.621 37.7592 24.2145 38 24.8333 38C25.4522 38 26.0457 37.7592 26.4832 37.3305C26.9208 36.9019 27.1667 36.3205 27.1667 35.7143V24.2857C27.1667 23.6795 26.9208 23.0981 26.4832 22.6695C26.0457 22.2408 25.4522 22 24.8333 22ZM34.1667 22C33.5478 22 32.9543 22.2408 32.5168 22.6695C32.0792 23.0981 31.8333 23.6795 31.8333 24.2857V35.7143C31.8333 36.3205 32.0792 36.9019 32.5168 37.3305C32.9543 37.7592 33.5478 38 34.1667 38C34.7855 38 35.379 37.7592 35.8166 37.3305C36.2542 36.9019 36.5 36.3205 36.5 35.7143V24.2857C36.5 23.6795 36.2542 23.0981 35.8166 22.6695C35.379 22.2408 34.7855 22 34.1667 22Z"
+                fill="currentColor"
+              />
+            </svg>
+          ) : (
+            <svg className="w-7 h-7 text-tanishq-primary-400" viewBox="0 0 60 60" fill="none">
+              <path
+                d="M22 21.62V38.38C22 39.658 23.2863 40.4345 24.277 39.7389L36.3125 31.3589C37.2292 30.728 37.2292 29.272 36.3125 28.6249L24.277 20.2611C23.2863 19.5655 22 20.342 22 21.62Z"
+                fill="currentColor"
+              />
+            </svg>
+          )}
+        </button>
+
+        {/* Record/Stop button */}
+        <button
+          onClick={handleStopRecording}
+          className="flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-r from-tanishq-primary-600/24 to-tanishq-primary-400/24"
+        >
+          <svg className="w-7 h-7 text-tanishq-primary-400" viewBox="0 0 60 60" fill="none">
+            <path
+              d="M25.5 24H33.5C34.6 24 35.5 24.9 35.5 26V34C35.5 35.1 34.6 36 33.5 36H25.5C24.4 36 23.5 35.1 23.5 34V26C23.5 24.9 24.4 24 25.5 24Z"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
