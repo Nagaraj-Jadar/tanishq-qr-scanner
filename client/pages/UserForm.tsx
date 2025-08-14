@@ -26,7 +26,7 @@ export default function UserForm() {
   const [formData, setFormData] = useState<FormData>({
     name: "",
     phone: "",
-    message: ""
+    message: "",
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
@@ -69,10 +69,10 @@ export default function UserForm() {
   };
 
   const handleInputChange = (field: keyof FormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear error when user starts typing
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }));
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
   };
 
@@ -87,7 +87,7 @@ export default function UserForm() {
 
     try {
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
 
       console.log("Form submitted:", formData);
       console.log("Video blob:", recordedVideoBlob);
@@ -142,10 +142,16 @@ export default function UserForm() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Name input */}
             <div className="space-y-1">
-              <div className={`flex items-center gap-3 px-5 py-3 border rounded-full ${
-                errors.name ? 'border-red-500' : 'border-tanishq-primary-400'
-              }`}>
-                <svg className="w-3 h-4 text-tanishq-neutral-600 flex-shrink-0" viewBox="0 0 12 16" fill="none">
+              <div
+                className={`flex items-center gap-3 px-5 py-3 border rounded-full ${
+                  errors.name ? "border-red-500" : "border-tanishq-primary-400"
+                }`}
+              >
+                <svg
+                  className="w-3 h-4 text-tanishq-neutral-600 flex-shrink-0"
+                  viewBox="0 0 12 16"
+                  fill="none"
+                >
                   <path
                     d="M11.5 15C11.5 12.9382 9.03756 11.2667 6 11.2667C2.96243 11.2667 0.5 12.9382 0.5 15M6 8.46667C3.97495 8.46667 2.33333 6.79516 2.33333 4.73333C2.33333 2.67147 3.97495 1 6 1C8.02501 1 9.66667 2.67147 9.66667 4.73333C9.66667 6.79516 8.02501 8.46667 6 8.46667Z"
                     stroke="currentColor"
@@ -157,9 +163,9 @@ export default function UserForm() {
                   type="text"
                   placeholder="Type your name"
                   value={formData.name}
-                  onChange={(e) => handleInputChange('name', e.target.value)}
+                  onChange={(e) => handleInputChange("name", e.target.value)}
                   className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 ${
-                    errors.name ? 'text-red-600' : 'text-tanishq-neutral-500'
+                    errors.name ? "text-red-600" : "text-tanishq-neutral-500"
                   }`}
                 />
               </div>
@@ -170,10 +176,16 @@ export default function UserForm() {
 
             {/* Phone input */}
             <div className="space-y-1">
-              <div className={`flex items-center gap-3 px-5 py-3 border rounded-full ${
-                errors.phone ? 'border-red-500' : 'border-tanishq-primary-400'
-              }`}>
-                <svg className="w-4 h-4 text-tanishq-neutral-600 flex-shrink-0" viewBox="0 0 16 16" fill="none">
+              <div
+                className={`flex items-center gap-3 px-5 py-3 border rounded-full ${
+                  errors.phone ? "border-red-500" : "border-tanishq-primary-400"
+                }`}
+              >
+                <svg
+                  className="w-4 h-4 text-tanishq-neutral-600 flex-shrink-0"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                >
                   <path
                     fillRule="evenodd"
                     clipRule="evenodd"
@@ -185,9 +197,9 @@ export default function UserForm() {
                   type="tel"
                   placeholder="Type your phone number here"
                   value={formData.phone}
-                  onChange={(e) => handleInputChange('phone', e.target.value)}
+                  onChange={(e) => handleInputChange("phone", e.target.value)}
                   className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 ${
-                    errors.phone ? 'text-red-600' : 'text-tanishq-neutral-500'
+                    errors.phone ? "text-red-600" : "text-tanishq-neutral-500"
                   }`}
                 />
               </div>
@@ -198,10 +210,18 @@ export default function UserForm() {
 
             {/* Message textarea */}
             <div className="space-y-1">
-              <div className={`flex items-start gap-3 p-5 border rounded-md ${
-                errors.message ? 'border-red-500' : 'border-tanishq-primary-500'
-              }`}>
-                <svg className="w-6 h-4 text-tanishq-neutral-600 mt-1 flex-shrink-0" viewBox="0 0 37 25" fill="none">
+              <div
+                className={`flex items-start gap-3 p-5 border rounded-md ${
+                  errors.message
+                    ? "border-red-500"
+                    : "border-tanishq-primary-500"
+                }`}
+              >
+                <svg
+                  className="w-6 h-4 text-tanishq-neutral-600 mt-1 flex-shrink-0"
+                  viewBox="0 0 37 25"
+                  fill="none"
+                >
                   <path
                     d="M37.2469 16.0136L28.7129 24.5476C27.8631 25.3974 25.3404 25.791 24.7768 25.2274C24.2133 24.6639 24.5979 22.1412 25.4477 21.2914L33.9907 12.7485C34.2014 12.5186 34.4564 12.3339 34.7405 12.2053C35.0246 12.0768 35.3318 12.0071 35.6435 12.0005C35.9552 11.994 36.265 12.0506 36.5542 12.1671C36.8435 12.2836 37.1061 12.4575 37.3262 12.6782C37.5464 12.899 37.7196 13.1621 37.8352 13.4516C37.9509 13.7412 38.0068 14.0511 37.9994 14.3629C37.992 14.6746 37.9214 14.9816 37.7921 15.2653C37.6628 15.549 37.4773 15.8036 37.2469 16.0136Z"
                     stroke="currentColor"
@@ -218,10 +238,10 @@ export default function UserForm() {
                 <textarea
                   placeholder="Type my custom message here"
                   value={formData.message}
-                  onChange={(e) => handleInputChange('message', e.target.value)}
+                  onChange={(e) => handleInputChange("message", e.target.value)}
                   rows={3}
                   className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 resize-none ${
-                    errors.message ? 'text-red-600' : 'text-tanishq-neutral-500'
+                    errors.message ? "text-red-600" : "text-tanishq-neutral-500"
                   }`}
                 />
               </div>
@@ -256,7 +276,11 @@ export default function UserForm() {
                   className="absolute inset-0 flex items-center justify-center bg-black/20"
                 >
                   <div className="w-20 h-20 rounded-full bg-tanishq-primary-600/20 flex items-center justify-center">
-                    <svg className="w-6 h-6 text-tanishq-primary-400 ml-1" viewBox="0 0 78 77" fill="none">
+                    <svg
+                      className="w-6 h-6 text-tanishq-primary-400 ml-1"
+                      viewBox="0 0 78 77"
+                      fill="none"
+                    >
                       <path
                         d="M30 28.863V48.137C30 49.6067 31.5436 50.4997 32.7324 49.6997L47.175 40.0628C48.275 39.3372 48.275 37.6628 47.175 36.9186L32.7324 27.3003C31.5436 26.5003 30 27.3933 30 28.863Z"
                         fill="currentColor"
@@ -268,7 +292,9 @@ export default function UserForm() {
             </>
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-tanishq-primary-25">
-              <p className="text-tanishq-primary-500 text-center">No video recorded</p>
+              <p className="text-tanishq-primary-500 text-center">
+                No video recorded
+              </p>
             </div>
           )}
         </div>

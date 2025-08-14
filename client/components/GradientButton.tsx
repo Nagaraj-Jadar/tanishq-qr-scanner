@@ -7,11 +7,11 @@ interface GradientButtonProps {
   icon?: ReactNode;
 }
 
-export default function GradientButton({ 
-  children, 
-  onClick, 
-  className = "", 
-  icon 
+export default function GradientButton({
+  children,
+  onClick,
+  className = "",
+  icon,
 }: GradientButtonProps) {
   return (
     <button

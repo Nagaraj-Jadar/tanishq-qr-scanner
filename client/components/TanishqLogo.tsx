@@ -2,7 +2,9 @@ interface TanishqLogoProps {
   className?: string;
 }
 
-export default function TanishqLogo({ className = "w-20 h-15" }: TanishqLogoProps) {
+export default function TanishqLogo({
+  className = "w-20 h-15",
+}: TanishqLogoProps) {
   return (
     <svg
       className={className}

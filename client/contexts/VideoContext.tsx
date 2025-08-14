@@ -14,12 +14,14 @@ export function VideoProvider({ children }: { children: ReactNode }) {
   const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
 
   return (
-    <VideoContext.Provider value={{
-      recordedVideoBlob,
-      setRecordedVideoBlob,
-      recordedVideoUrl,
-      setRecordedVideoUrl,
-    }}>
+    <VideoContext.Provider
+      value={{
+        recordedVideoBlob,
+        setRecordedVideoBlob,
+        recordedVideoUrl,
+        setRecordedVideoUrl,
+      }}
+    >
       {children}
     </VideoContext.Provider>
   );
