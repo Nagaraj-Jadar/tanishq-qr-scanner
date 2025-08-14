@@ -57,6 +57,24 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Tanishq Brand Colors
+        tanishq: {
+          primary: {
+            900: "#070202",
+            600: "#490A0C",
+            500: "#631517",
+            400: "#832729",
+            25: "#F2E7E9",
+          },
+          gold: {
+            500: "#D89946",
+            300: "#E8C69B",
+          },
+          neutral: {
+            600: "#56544E",
+            500: "#767469",
+          },
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
