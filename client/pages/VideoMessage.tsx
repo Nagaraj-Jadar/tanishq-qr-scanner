@@ -1,15 +1,32 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useVideo } from "@/contexts/VideoContext";
 import StatusBar from "@/components/StatusBar";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
 
 export default function VideoMessage() {
   const navigate = useNavigate();
+  const { recordedVideoUrl, recordedVideoBlob } = useVideo();
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
+  // Redirect if no video recorded
+  useEffect(() => {
+    if (!recordedVideoUrl && !recordedVideoBlob) {
+      navigate("/recording");
+    }
+  }, [recordedVideoUrl, recordedVideoBlob, navigate]);
+
   const handlePlayPause = () => {
-    setIsPlaying(!isPlaying);
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
   };
 
   return (
