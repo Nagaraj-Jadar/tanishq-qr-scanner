@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useVideo } from "@/contexts/VideoContext";
+import { useMutation } from "@tanstack/react-query";
+import { submitVideoMessage } from "@/lib/api";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
 
-interface FormData {
+interface FormValues {
   name: string;
   phone: string;
   message: string;
@@ -21,15 +23,19 @@ export default function UserForm() {
   const { recordedVideoUrl, recordedVideoBlob } = useVideo();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const { qrId } = useVideo();
 
-  const [formData, setFormData] = useState<FormData>({
+  const [formData, setFormData] = useState<FormValues>({
     name: "",
     phone: "",
     message: "",
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // use react-query for submission
+  const mutation = useMutation<any, Error, FormValues>({
+    mutationFn: (data: FormValues) => submitVideoMessage({ ...data, qrId }, recordedVideoBlob),
+  });
 
   // Redirect if no video recorded
   useEffect(() => {
@@ -67,7 +73,7 @@ export default function UserForm() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleInputChange = (field: keyof FormData, value: string) => {
+  const handleInputChange = (field: keyof FormValues, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear error when user starts typing
     if (errors[field]) {
@@ -82,21 +88,14 @@ export default function UserForm() {
       return;
     }
 
-    setIsSubmitting(true);
-
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      console.log("Form submitted:", formData);
-      console.log("Video blob:", recordedVideoBlob);
-
-      // Navigate to success or next page
+      await mutation.mutateAsync(formData as FormValues);
+      // On success, navigate to video message
       navigate("/video-message");
     } catch (error) {
       console.error("Submission error:", error);
-    } finally {
-      setIsSubmitting(false);
+      // Optionally set form-level error here
+      setErrors((prev) => ({ ...prev, message: "Failed to submit. Please try again." }));
     }
   };
 
@@ -299,12 +298,12 @@ export default function UserForm() {
           <button
             type="submit"
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            disabled={mutation.status === "pending"}
             className="flex items-center justify-center gap-3 px-4 py-3 bg-gradient-to-r from-tanishq-primary-400 to-tanishq-primary-500 rounded-[80px] text-white font-fraunces text-lg font-normal leading-[128%] tracking-[-0.36px] backdrop-blur-[12px] hover:from-tanishq-primary-500 hover:to-tanishq-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex-1"
           >
-            {isSubmitting ? "Submitting..." : "Submit"}
+            {mutation.status === "pending" ? "Submitting..." : "Submit"}
             <div className="w-8 h-8 rounded-full bg-tanishq-primary-400 flex items-center justify-center shadow-inner">
-              {isSubmitting ? (
+              {mutation.status === "pending" ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">

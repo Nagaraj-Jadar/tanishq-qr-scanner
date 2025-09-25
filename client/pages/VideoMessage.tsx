@@ -50,17 +50,17 @@ export default function VideoMessage() {
           <div className="w-full h-full rounded-[25px] overflow-hidden bg-black">
             {recordedVideoUrl ? (
               <>
-                <video
-                  ref={videoRef}
+                <iframe
+                  // ref={videoRef}
                   src={recordedVideoUrl}
                   className="w-full h-full object-cover"
                   onClick={handlePlayPause}
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
                   onEnded={() => setIsPlaying(false)}
-                  preload="metadata"
-                  playsInline
-                  disablePictureInPicture
+                // preload="metadata"
+                // playsInline
+                // disablePictureInPicture
                 />
 
                 {/* Play button overlay */}

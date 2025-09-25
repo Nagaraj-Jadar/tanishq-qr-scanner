@@ -5,6 +5,8 @@ interface VideoContextType {
   setRecordedVideoBlob: (blob: Blob | null) => void;
   recordedVideoUrl: string | null;
   setRecordedVideoUrl: (url: string | null) => void;
+  qrId: string | null;
+  setQrId: (id: string | null) => void;
 }
 
 const VideoContext = createContext<VideoContextType | undefined>(undefined);
@@ -12,6 +14,7 @@ const VideoContext = createContext<VideoContextType | undefined>(undefined);
 export function VideoProvider({ children }: { children: ReactNode }) {
   const [recordedVideoBlob, setRecordedVideoBlob] = useState<Blob | null>(null);
   const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
+  const [qrId, setQrId] = useState<string | null>(null);
 
   return (
     <VideoContext.Provider
@@ -20,6 +23,8 @@ export function VideoProvider({ children }: { children: ReactNode }) {
         setRecordedVideoBlob,
         recordedVideoUrl,
         setRecordedVideoUrl,
+        qrId,
+        setQrId,
       }}
     >
       {children}

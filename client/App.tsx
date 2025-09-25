@@ -12,6 +12,7 @@ import Recording from "./pages/Recording";
 import VideoMessage from "./pages/VideoMessage";
 import UserForm from "./pages/UserForm";
 import NotFound from "./pages/NotFound";
+import Scanner from "./pages/Scanner";
 
 const queryClient = new QueryClient();
 
@@ -23,7 +24,8 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<Scanner />} />
+            <Route path="/create-video" element={<Index />} />
             <Route path="/recording" element={<Recording />} />
             <Route path="/video-message" element={<VideoMessage />} />
             <Route path="/form" element={<UserForm />} />
