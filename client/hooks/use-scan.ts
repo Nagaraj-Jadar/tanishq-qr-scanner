@@ -51,7 +51,7 @@ export function useHandleScan() {
           navigate("/recording", { state: { qrData } });
         } else {
           setRecordedVideoUrl(
-            "https://drive.google.com/file/d/1MpBrCHxlkICECvPKeF4Z-8qp_jleFQHD/preview",
+            `https://drive.google.com/file/d/${res.driveFileId}/preview`,
           );
           navigate("/video-message");
         }
