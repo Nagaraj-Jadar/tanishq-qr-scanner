@@ -40,7 +40,7 @@ export default function UserForm() {
   // Redirect if no video recorded
   useEffect(() => {
     if (!recordedVideoUrl && !recordedVideoBlob) {
-      navigate("/recording");
+      navigate("/");
     }
   }, [recordedVideoUrl, recordedVideoBlob, navigate]);
 
