@@ -91,7 +91,9 @@ export default function UserForm() {
     try {
       await mutation.mutateAsync(formData as FormValues);
       // On success, navigate to video message
-      navigate("/video-message");
+      navigate("/video-message", {
+        state: { name: formData.name, message: formData.message },
+      });
     } catch (error) {
       console.error("Submission error:", error);
       // Optionally set form-level error here
