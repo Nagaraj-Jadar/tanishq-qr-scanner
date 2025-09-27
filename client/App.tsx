@@ -22,7 +22,7 @@ const App = () => (
       <VideoProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        <BrowserRouter basename="/qr">
           <Routes>
             <Route path="/" element={<Scanner />} />
             <Route path="/create-video" element={<Index />} />
