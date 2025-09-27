@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useVideo } from "@/contexts/VideoContext";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
@@ -9,7 +9,8 @@ export default function VideoMessage() {
   const { recordedVideoUrl, recordedVideoBlob } = useVideo();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-
+  const location = useLocation();
+  const { name, message } = location.state || {};
   // Redirect if no video recorded
   useEffect(() => {
     if (!recordedVideoUrl && !recordedVideoBlob) {
@@ -42,7 +43,7 @@ export default function VideoMessage() {
       <div className="relative z-10 flex flex-col items-center px-8">
         {/* Heading */}
         <h1 className="text-2xl text-center text-tanishq-primary-500 font-fraunces font-normal leading-[128%] tracking-[-0.48px] capitalize max-w-[326px] mb-6">
-          Gowri Just Shared Something Special—Just For You!
+          {name} Just Shared Something Special—Just For You!
         </h1>
 
         {/* Video container */}
@@ -110,9 +111,7 @@ export default function VideoMessage() {
 
         {/* Message text */}
         <p className="text-base text-center text-tanishq-primary-500 font-ibm-plex-sans font-normal leading-[26px] max-w-[206px]">
-          My message will be displayed here in 3-4 lines.
-          <br />
-          displayed here in 3-4 lines
+          {message || "Wishing you a day filled with love and joy!"}
         </p>
       </div>
     </div>

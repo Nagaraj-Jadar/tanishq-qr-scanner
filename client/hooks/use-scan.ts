@@ -53,7 +53,9 @@ export function useHandleScan() {
           setRecordedVideoUrl(
             `https://drive.google.com/file/d/${res.driveFileId}/preview`,
           );
-          navigate("/video-message");
+          navigate("/video-message", {
+            state: { name: res.name, message: res.message },
+          });
         }
       } catch (e) {
         console.error("prefetch error", e);
