@@ -1,101 +1,73 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useVideo } from "@/contexts/VideoContext";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
 
+// Helper function to convert a 'preview' URL to an 'embed' URL
+const getEmbedGoogleDriveLink = (previewUrl: string): string => {
+  // Extracts the file ID from a URL like:
+  // https://drive.google.com/file/d/FILE_ID/preview
+  const fileId = previewUrl.split('/')[5];
+
+  // Returns a URL designed to be embedded in an iframe
+  return `https://drive.google.com/file/d/${fileId}/preview`;
+};
+
 export default function VideoMessage() {
   const navigate = useNavigate();
   const { recordedVideoUrl, recordedVideoBlob } = useVideo();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [videoEmbedUrl, setVideoEmbedUrl] = useState<string | null>(null);
   const location = useLocation();
   const { name, message } = location.state || {};
-  // Redirect if no video recorded
+
+  // Effect to create the correct embeddable URL
   useEffect(() => {
-    if (!recordedVideoUrl && !recordedVideoBlob) {
-      navigate("/");
+    if (recordedVideoUrl) {
+      const embedUrl = getEmbedGoogleDriveLink(recordedVideoUrl);
+      setVideoEmbedUrl(embedUrl);
+    } else {
+      // If there's no URL, we can't display anything. Redirect.
+      // Note: A blob cannot be displayed in an iframe for security reasons.
+      if (!recordedVideoBlob) {
+        navigate("/");
+      }
     }
   }, [recordedVideoUrl, recordedVideoBlob, navigate]);
 
-  const handlePlayPause = () => {
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause();
-      } else {
-        videoRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
-    }
-  };
-
   return (
     <div className="relative min-h-screen bg-white text-tanishq-primary-500 overflow-hidden max-w-md mx-auto">
-      {/* Background gradients */}
       <BackgroundGradients />
 
-      {/* Logo */}
       <div className="relative z-10 flex justify-center pt-4 mb-6">
         <TanishqLogo className="w-36 h-28 text-tanishq-primary-500" />
       </div>
 
-      {/* Main content */}
       <div className="relative z-10 flex flex-col items-center px-8">
-        {/* Heading */}
         <h1 className="text-2xl text-center text-tanishq-primary-500 font-fraunces font-normal leading-[128%] tracking-[-0.48px] capitalize max-w-[326px] mb-6">
           {name} Just Shared Something Special—Just For You!
         </h1>
 
-        {/* Video container */}
         <div className="relative w-60 h-96 mb-6">
-          <div className="w-full h-full rounded-[25px] overflow-hidden bg-black">
-            {recordedVideoUrl ? (
-              <>
-                <iframe
-                  // ref={videoRef}
-                  src={recordedVideoUrl}
-                  className="w-full h-full object-cover"
-                  onClick={handlePlayPause}
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
-                  onEnded={() => setIsPlaying(false)}
-                // preload="metadata"
-                // playsInline
-                // disablePictureInPicture
-                />
-
-                {/* Play button overlay */}
-                {!isPlaying && (
-                  <button
-                    onClick={handlePlayPause}
-                    className="absolute inset-0 flex items-center justify-center bg-black/20"
-                  >
-                    <div className="w-20 h-20 rounded-full bg-tanishq-primary-600/20 flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 text-tanishq-primary-400 ml-1"
-                        viewBox="0 0 84 83"
-                        fill="none"
-                      >
-                        <path
-                          d="M30.4255 32.2356V51.5095C30.4255 52.9793 31.9692 53.8723 33.1579 53.0723L47.6005 43.4353C48.7005 42.7097 48.7005 41.0354 47.6005 40.2912L33.1579 30.6728C31.9692 29.8729 30.4255 30.7659 30.4255 32.2356Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    </div>
-                  </button>
-                )}
-              </>
+          <div className="w-full h-full relative z-10 rounded-[25px] overflow-hidden bg-black">
+            {videoEmbedUrl ? (
+              <iframe
+                src={videoEmbedUrl}
+                className="w-full h-full"
+                allow="autoplay; encrypted-media"
+                allowFullScreen
+                title="Embedded video"
+              />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-tanishq-primary-25">
                 <p className="text-tanishq-primary-500 text-center">
-                  No video recorded
+                  Loading video...
                 </p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Quote icon */}
         <div className="mb-4">
           <svg
             className="w-4 h-4 text-tanishq-primary-500"
@@ -109,7 +81,6 @@ export default function VideoMessage() {
           </svg>
         </div>
 
-        {/* Message text */}
         <p className="text-base text-center text-tanishq-primary-500 font-ibm-plex-sans font-normal leading-[26px] max-w-[206px]">
           {message || "Wishing you a day filled with love and joy!"}
         </p>
