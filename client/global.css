@@ -2,7 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+
 @layer base {
+
   /**
    * Tailwind CSS theme
    * tailwind.config.ts expects the following color variables to be expressed as HSL values.
@@ -96,4 +98,9 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.html5-video-container {
+  position: relative;
+  z-index: 20;
 }
