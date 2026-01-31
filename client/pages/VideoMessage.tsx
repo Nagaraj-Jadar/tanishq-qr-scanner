@@ -1,37 +1,19 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useVideo } from "@/contexts/VideoContext";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
 
-// Helper function to convert a 'preview' URL to an 'embed' URL
-const getEmbedGoogleDriveLink = (previewUrl: string): string => {
-  // Extracts the file ID from a URL like:
-  // https://drive.google.com/file/d/FILE_ID/preview
-  const fileId = previewUrl.split('/')[5];
-
-  // Returns a URL designed to be embedded in an iframe
-  return `https://drive.google.com/file/d/${fileId}/preview`;
-};
-
 export default function VideoMessage() {
   const navigate = useNavigate();
   const { recordedVideoUrl, recordedVideoBlob } = useVideo();
-  const [videoEmbedUrl, setVideoEmbedUrl] = useState<string | null>(null);
   const location = useLocation();
   const { name, message } = location.state || {};
 
-  // Effect to create the correct embeddable URL
+  // Redirect if no video URL is available
   useEffect(() => {
-    if (recordedVideoUrl) {
-      const embedUrl = getEmbedGoogleDriveLink(recordedVideoUrl);
-      setVideoEmbedUrl(embedUrl);
-    } else {
-      // If there's no URL, we can't display anything. Redirect.
-      // Note: A blob cannot be displayed in an iframe for security reasons.
-      if (!recordedVideoBlob) {
-        navigate("/");
-      }
+    if (!recordedVideoUrl && !recordedVideoBlob) {
+      navigate("/");
     }
   }, [recordedVideoUrl, recordedVideoBlob, navigate]);
 
@@ -50,13 +32,14 @@ export default function VideoMessage() {
 
         <div className="relative w-60 h-96 mb-6">
           <div className="w-full h-full relative z-10 rounded-[25px] overflow-hidden bg-black">
-            {videoEmbedUrl ? (
-              <iframe
-                src={videoEmbedUrl}
-                className="w-full h-full"
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-                title="Embedded video"
+            {recordedVideoUrl ? (
+              <video
+                src={recordedVideoUrl}
+                className="w-full h-full object-cover"
+                controls
+                autoPlay
+                playsInline
+                title="Video message"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-tanishq-primary-25">

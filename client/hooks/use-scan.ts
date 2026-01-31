@@ -41,18 +41,39 @@ export function useHandleScan() {
     });
   };
 
+  const fetchVideoUrl = async (greetingId: string) => {
+    const res = await axios.get(
+      `https://celebrations.tanishq.co.in/greetings/${greetingId}/video-url`,
+    );
+    return res.data;
+  };
+
   return async function handleStartCreating(qrData?: string | null) {
     console.log("Scanned QR Data:", qrData);
     if (qrData) {
       try {
-        const res = await prefetch(qrData);
-        setQrId(qrData);
+        // Extract QR ID from the scanned URL
+        // Expected format: https://celebrations.tanishq.co.in/qr?id=GREETING_1769840132546
+        let qrId = qrData;
+        try {
+          const url = new URL(qrData);
+          const idParam = url.searchParams.get('id');
+          if (idParam) {
+            qrId = idParam;
+          }
+        } catch {
+          // If it's not a valid URL, use it as-is
+          qrId = qrData;
+        }
+        
+        const res = await prefetch(qrId);
+        setQrId(qrId);
         if (!res.hasVideo) {
           navigate("/recording", { state: { qrData } });
         } else {
-          setRecordedVideoUrl(
-            `https://drive.google.com/file/d/${res.driveFileId}/preview`,
-          );
+          // Fetch fresh signed video URL
+          const videoData = await fetchVideoUrl(qrId);
+          setRecordedVideoUrl(videoData.videoUrl);
           navigate("/video-message", {
             state: { name: res.name, message: res.message },
           });
