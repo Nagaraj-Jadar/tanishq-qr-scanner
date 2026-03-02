@@ -17,21 +17,31 @@ export default function VideoMessage() {
     }
   }, [recordedVideoUrl, recordedVideoBlob, navigate]);
 
+  // Dynamic font size based on message length
+  const getMessageFontSize = () => {
+    if (!message) return "text-lg";
+    const length = message.length;
+    if (length < 50) return "text-xl sm:text-2xl";
+    if (length < 100) return "text-lg sm:text-xl";
+    if (length < 150) return "text-base sm:text-lg";
+    return "text-sm sm:text-base";
+  };
+
   return (
     <div className="relative min-h-screen bg-white text-tanishq-primary-500 overflow-hidden max-w-md mx-auto">
       <BackgroundGradients />
 
-      <div className="relative z-10 flex justify-center pt-4 mb-6">
-        <TanishqLogo className="w-36 h-28 text-tanishq-primary-500" />
+      <div className="relative z-10 flex justify-center pt-6 mb-8">
+        <TanishqLogo className="w-32 h-24 text-tanishq-primary-500" />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center px-8">
-        <h1 className="text-2xl text-center text-tanishq-primary-500 font-fraunces font-normal leading-[128%] tracking-[-0.48px] capitalize max-w-[326px] mb-6">
+      <div className="relative z-10 flex flex-col items-center px-6">
+        <h1 className="text-xl sm:text-2xl text-center text-tanishq-primary-500 font-fraunces font-normal leading-[128%] tracking-[-0.4px] capitalize max-w-[320px] mb-8">
           {name} Just Shared Something Special—Just For You!
         </h1>
 
-        <div className="relative w-60 h-96 mb-6">
-          <div className="w-full h-full relative z-10 rounded-[25px] overflow-hidden bg-black">
+        <div className="relative w-full max-w-[280px] aspect-[9/16] mb-8">
+          <div className="w-full h-full relative z-10 rounded-[25px] overflow-hidden bg-black shadow-xl">
             {recordedVideoUrl ? (
               <video
                 src={recordedVideoUrl}
@@ -39,11 +49,12 @@ export default function VideoMessage() {
                 controls
                 autoPlay
                 playsInline
+                controlsList="nodownload"
                 title="Video message"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-tanishq-primary-25">
-                <p className="text-tanishq-primary-500 text-center">
+                <p className="text-tanishq-primary-500 text-center px-4">
                   Loading video...
                 </p>
               </div>
@@ -51,22 +62,35 @@ export default function VideoMessage() {
           </div>
         </div>
 
-        <div className="mb-4">
-          <svg
-            className="w-4 h-4 text-tanishq-primary-500"
-            viewBox="0 0 17 14"
-            fill="none"
-          >
-            <path
-              d="M3.9 6.1501C5.01667 6.1501 5.85833 5.8751 6.425 5.3251C6.99167 4.79176 7.275 4.08343 7.275 3.2001C7.275 2.26676 6.94167 1.5001 6.275 0.900097C5.60833 0.300097 4.79167 9.72748e-05 3.825 9.72748e-05C2.70833 9.72748e-05 1.79167 0.400097 1.075 1.2001C0.358333 2.01676 0 3.26676 0 4.9501C0 6.58343 0.3 8.0001 0.9 9.2001C1.5 10.4001 2.25833 11.3584 3.175 12.0751C4.10833 12.7918 5.06667 13.2584 6.05 13.4751C6.38333 13.5418 6.64167 13.5334 6.825 13.4501C7.00833 13.3834 7.11667 13.2501 7.15 13.0501C7.18333 12.8668 7.13333 12.6918 7 12.5251C6.88333 12.3584 6.625 12.2001 6.225 12.0501C5.35833 11.7168 4.625 11.2751 4.025 10.7251C3.425 10.1751 2.96667 9.58343 2.65 8.9501C2.35 8.31676 2.2 7.71676 2.2 7.1501C2.2 6.83343 2.275 6.58343 2.425 6.4001C2.59167 6.23343 2.89167 6.1501 3.325 6.1501H3.9ZM13.25 6.1501C14.35 6.1501 15.1833 5.8751 15.75 5.3251C16.3167 4.79176 16.6 4.08343 16.6 3.2001C16.6 2.26676 16.2667 1.5001 15.6 0.900097C14.9333 0.300097 14.1167 9.72748e-05 13.15 9.72748e-05C12.05 9.72748e-05 11.1333 0.400097 10.4 1.2001C9.68333 2.01676 9.325 3.26676 9.325 4.9501C9.325 6.6001 9.625 8.01677 10.225 9.2001C10.8417 10.4001 11.6083 11.3584 12.525 12.0751C13.4583 12.7918 14.4083 13.2584 15.375 13.4751C15.7083 13.5584 15.9667 13.5584 16.15 13.4751C16.3333 13.3918 16.45 13.2501 16.5 13.0501C16.5333 12.8668 16.4833 12.6918 16.35 12.5251C16.2167 12.3584 15.9583 12.2001 15.575 12.0501C14.7083 11.7334 13.975 11.2918 13.375 10.7251C12.775 10.1751 12.3167 9.58343 12 8.9501C11.7 8.31676 11.55 7.71676 11.55 7.1501C11.55 6.83343 11.625 6.58343 11.775 6.4001C11.9417 6.23343 12.2417 6.1501 12.675 6.1501H13.25Z"
-              fill="currentColor"
-            />
-          </svg>
-        </div>
+        {message && (
+          <div className="flex flex-col items-center max-w-[320px] mb-8 px-4">
+            {/* Message with inline quote decoration */}
+            <div className="relative flex items-start justify-center w-full">
+              {/* Opening quote - positioned at top left of message */}
+              <svg
+                className="w-4 h-3 text-tanishq-primary-500 opacity-50 flex-shrink-0 mr-1 mt-1"
+                viewBox="0 0 24 20"
+                fill="currentColor"
+              >
+                <path d="M6 0C2.5 1.5 0 4.5 0 8.5c0 2.8 2.2 5 5 5 2.8 0 5-2.2 5-5 0-1.7-.8-3.2-2.1-4.2C8.5 2.8 9 1 10.5 0H6zm13 0c-3.5 1.5-6 4.5-6 8.5 0 2.8 2.2 5 5 5 2.8 0 5-2.2 5-5 0-1.7-.8-3.2-2.1-4.2.6-1.5 1.1-3.3 2.6-4.3H19z"/>
+              </svg>
+              
+              {/* Message text with dynamic sizing */}
+              <p className={`${getMessageFontSize()} text-center text-tanishq-primary-500 font-fraunces font-normal leading-[140%] tracking-[-0.02em] flex-1`}>
+                {message}
+              </p>
 
-        <p className="text-base text-center text-tanishq-primary-500 font-ibm-plex-sans font-normal leading-[26px] max-w-[206px]">
-          {message || "Wishing you a day filled with love and joy!"}
-        </p>
+              {/* Closing quote - positioned at top right, same level as opening quote */}
+              <svg
+                className="w-4 h-3 text-tanishq-primary-500 opacity-50 flex-shrink-0 ml-1 mt-1 rotate-180"
+                viewBox="0 0 24 20"
+                fill="currentColor"
+              >
+                <path d="M6 0C2.5 1.5 0 4.5 0 8.5c0 2.8 2.2 5 5 5 2.8 0 5-2.2 5-5 0-1.7-.8-3.2-2.1-4.2C8.5 2.8 9 1 10.5 0H6zm13 0c-3.5 1.5-6 4.5-6 8.5 0 2.8 2.2 5 5 5 2.8 0 5-2.2 5-5 0-1.7-.8-3.2-2.1-4.2.6-1.5 1.1-3.3 2.6-4.3H19z"/>
+              </svg>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

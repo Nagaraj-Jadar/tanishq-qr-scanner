@@ -6,7 +6,7 @@ import BackgroundGradients from "@/components/BackgroundGradients";
 
 export default function Recording() {
   const navigate = useNavigate();
-  const { setRecordedVideoBlob, setRecordedVideoUrl } = useVideo();
+  const { setRecordedVideoBlob, setRecordedVideoUrl, qrId } = useVideo();
   const [isRecording, setIsRecording] = useState(false);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -112,8 +112,9 @@ export default function Recording() {
       setMediaRecorder(null);
 
       // Navigate to next step after recording is complete
+      // Pass qrId via URL to prevent loss on mobile
       setTimeout(() => {
-        navigate("/form");
+        navigate(`/form?qrId=${encodeURIComponent(qrId || '')}`);
       }, 1000);
     }
   };
@@ -124,9 +125,14 @@ export default function Recording() {
       <BackgroundGradients />
 
       {/* Logo */}
-      <div className="relative z-10 flex justify-center pt-4 mb-6">
+      <div className="relative z-10 flex justify-center pt-4 mb-4">
         <TanishqLogo className="w-20 h-15 text-tanishq-primary-400" />
       </div>
+
+      {/* Heading */}
+      <h1 className="relative z-10 text-lg sm:text-xl text-center text-tanishq-primary-500 font-fraunces font-normal leading-[128%] tracking-[-0.36px] capitalize max-w-[280px] sm:max-w-[320px] mx-auto mb-6 px-4">
+        Record a heartfelt message to your loved ones
+      </h1>
 
       {/* Main video area */}
       <div className="relative z-10 px-5 mb-6">
@@ -212,37 +218,35 @@ export default function Recording() {
       </div>
 
       {/* Bottom controls */}
-      <div className="relative z-10 flex items-center justify-center gap-10 px-6">
+      <div className="relative z-10 flex items-center justify-center gap-8 px-6 mb-8">
         {/* Start/Pause Recording button */}
         <button
           onClick={handleToggleRecording}
           disabled={!stream}
-          className="flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-r from-tanishq-primary-600/24 to-tanishq-primary-400/24 disabled:opacity-50 disabled:cursor-not-allowed hover:from-tanishq-primary-600/30 hover:to-tanishq-primary-400/30 transition-all"
+          className="flex items-center justify-center w-[72px] h-[72px] rounded-full bg-white border-[3px] border-tanishq-primary-600 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200"
         >
           {!mediaRecorder || mediaRecorder.state === "inactive" ? (
-            // Record icon
-            <div className="w-6 h-6 bg-red-500 rounded-full"></div>
+            // Record icon - larger and more prominent
+            <div className="w-7 h-7 bg-red-500 rounded-full"></div>
           ) : isRecording ? (
-            // Pause icon
+            // Pause icon - clean and simple
             <svg
-              className="w-7 h-7 text-tanishq-primary-400"
-              viewBox="0 0 60 60"
+              className="w-9 h-9 text-tanishq-primary-600"
+              viewBox="0 0 24 24"
               fill="none"
             >
-              <path
-                d="M24.8333 22C24.2145 22 23.621 22.2408 23.1834 22.6695C22.7458 23.0981 22.5 23.6795 22.5 24.2857V35.7143C22.5 36.3205 22.7458 36.9019 23.1834 37.3305C23.621 37.7592 24.2145 38 24.8333 38C25.4522 38 26.0457 37.7592 26.4832 37.3305C26.9208 36.9019 27.1667 36.3205 27.1667 35.7143V24.2857C27.1667 23.6795 26.9208 23.0981 26.4832 22.6695C26.0457 22.2408 25.4522 22 24.8333 22ZM34.1667 22C33.5478 22 32.9543 22.2408 32.5168 22.6695C32.0792 23.0981 31.8333 23.6795 31.8333 24.2857V35.7143C31.8333 36.3205 32.0792 36.9019 32.5168 37.3305C32.9543 37.7592 33.5478 38 34.1667 38C34.7855 38 35.379 37.7592 35.8166 37.3305C36.2542 36.9019 36.5 36.3205 36.5 35.7143V24.2857C36.5 23.6795 36.2542 23.0981 35.8166 22.6695C35.379 22.2408 34.7855 22 34.1667 22Z"
-                fill="currentColor"
-              />
+              <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/>
+              <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>
             </svg>
           ) : (
-            // Resume/Play icon
+            // Resume/Play icon - clean and simple
             <svg
-              className="w-7 h-7 text-tanishq-primary-400"
-              viewBox="0 0 60 60"
+              className="w-8 h-8 text-tanishq-primary-600 ml-1"
+              viewBox="0 0 24 24"
               fill="none"
             >
               <path
-                d="M22 21.62V38.38C22 39.658 23.2863 40.4345 24.277 39.7389L36.3125 31.3589C37.2292 30.728 37.2292 29.272 36.3125 28.6249L24.277 20.2611C23.2863 19.5655 22 20.342 22 21.62Z"
+                d="M8 5.14v13.72a1 1 0 001.5.86l11.32-6.86a1 1 0 000-1.72L9.5 4.28A1 1 0 008 5.14z"
                 fill="currentColor"
               />
             </svg>
@@ -253,17 +257,14 @@ export default function Recording() {
         <button
           onClick={handleStopRecording}
           disabled={!mediaRecorder || mediaRecorder.state === "inactive"}
-          className="flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-r from-tanishq-primary-600/24 to-tanishq-primary-400/24 disabled:opacity-50 disabled:cursor-not-allowed hover:from-tanishq-primary-600/30 hover:to-tanishq-primary-400/30 transition-all"
+          className="flex items-center justify-center w-[72px] h-[72px] rounded-full bg-white border-[3px] border-tanishq-primary-600 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200"
         >
           <svg
-            className="w-7 h-7 text-tanishq-primary-400"
-            viewBox="0 0 60 60"
+            className="w-7 h-7 text-tanishq-primary-600"
+            viewBox="0 0 24 24"
             fill="none"
           >
-            <path
-              d="M25.5 24H33.5C34.6 24 35.5 24.9 35.5 26V34C35.5 35.1 34.6 36 33.5 36H25.5C24.4 36 23.5 35.1 23.5 34V26C23.5 24.9 24.4 24 25.5 24Z"
-              fill="currentColor"
-            />
+            <rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/>
           </svg>
         </button>
       </div>

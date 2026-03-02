@@ -69,7 +69,8 @@ export function useHandleScan() {
         const res = await prefetch(qrId);
         setQrId(qrId);
         if (!res.hasVideo) {
-          navigate("/recording", { state: { qrData } });
+          // Navigate to greeting page with QR data in URL params for auto-start flow
+          navigate(`/create-video?qrId=${encodeURIComponent(qrId)}&autoStart=true`);
         } else {
           // Fetch fresh signed video URL
           const videoData = await fetchVideoUrl(qrId);
@@ -81,10 +82,9 @@ export function useHandleScan() {
       } catch (e) {
         console.error("prefetch error", e);
       }
-      //   navigate("/recording", { state: { qrData } });
     } else {
-      // manual flow
-      //   navigate("/recording");
+      // manual flow - go directly to greeting page without auto-start
+      navigate("/create-video");
     }
   };
 }

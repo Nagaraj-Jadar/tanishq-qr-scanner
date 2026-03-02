@@ -1,6 +1,5 @@
 export interface VideoMessagePayload {
   name: string;
-  phone: string;
   message: string;
   qrId: string;
 }
@@ -21,15 +20,20 @@ export async function submitVideoMessage(
   payload: VideoMessagePayload,
   videoBlob: Blob | null,
 ): Promise<VideoMessageResponse> {
+  // Validate video blob exists
+  if (!videoBlob) {
+    throw new Error("No video recorded. Please record a video first.");
+  }
+
+  // Create FormData (required for file upload)
   const form = new FormData();
   form.append("name", payload.name);
-  form.append("phone", payload.phone);
   form.append("message", payload.message);
+  form.append("video", videoBlob, "message.mp4");
 
-  if (videoBlob) {
-    // Provide a filename; browsers may use type to guess extension
-    form.append("video", videoBlob, "message.mp4");
-  }
+  // Log for debugging
+  console.log("Submitting to:", `https://celebrations.tanishq.co.in/greetings/${payload.qrId}/upload`);
+  console.log("Form data:", { name: payload.name, message: payload.message, videoSize: videoBlob.size });
 
   try {
     // Let the browser set the Content-Type (including boundary) for FormData.

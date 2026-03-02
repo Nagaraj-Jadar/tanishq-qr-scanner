@@ -14,7 +14,31 @@ const VideoContext = createContext<VideoContextType | undefined>(undefined);
 export function VideoProvider({ children }: { children: ReactNode }) {
   const [recordedVideoBlob, setRecordedVideoBlob] = useState<Blob | null>(null);
   const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
-  const [qrId, setQrId] = useState<string | null>(null);
+  
+  // Initialize qrId from localStorage if available (mobile browser recovery)
+  const [qrId, setQrIdState] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('greeting_qrId');
+    } catch {
+      return null;
+    }
+  });
+
+  // Enhanced setQrId with localStorage persistence
+  const setQrId = (id: string | null) => {
+    setQrIdState(id);
+    try {
+      if (id) {
+        localStorage.setItem('greeting_qrId', id);
+        sessionStorage.setItem('greeting_qrId', id);
+      } else {
+        localStorage.removeItem('greeting_qrId');
+        sessionStorage.removeItem('greeting_qrId');
+      }
+    } catch (error) {
+      console.error('Failed to persist qrId:', error);
+    }
+  };
 
   return (
     <VideoContext.Provider

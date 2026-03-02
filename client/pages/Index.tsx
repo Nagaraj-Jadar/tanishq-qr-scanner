@@ -1,10 +1,24 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
+import { useVideo } from "@/contexts/VideoContext";
 import TanishqLogo from "@/components/TanishqLogo";
 import GradientButton from "@/components/GradientButton";
 import BackgroundGradients from "@/components/BackgroundGradients";
 
 export default function Index() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { setQrId } = useVideo();
+
+  // Check if this is a flow from QR scan
+  const qrId = searchParams.get('qrId');
+
+  useEffect(() => {
+    if (qrId) {
+      // Set qrId in context so it's available in UserForm
+      setQrId(qrId);
+    }
+  }, [qrId, setQrId]);
 
   const handleStartCreating = () => {
     navigate("/recording");
@@ -29,7 +43,7 @@ export default function Index() {
 
         {/* Hero image container */}
         <div className="relative mb-6 sm:mb-8 w-full max-w-[338px]">
-          <div className="w-full aspect-[338/252] rounded-[20px] border-2 border-tanishq-primary-600 overflow-hidden">
+          <div className="w-full aspect-[338/252] rounded-[20px] overflow-hidden">
             <img
               src="https://api.builder.io/api/v1/image/assets/TEMP/870e006bad4539378f17d604125fc044854d1d48?width=2172"
               alt="Couple sharing heartfelt moment"
@@ -47,7 +61,7 @@ export default function Index() {
         <div className="w-full max-w-[292px] px-4">
           <GradientButton
             onClick={handleStartCreating}
-            className="w-full"
+            className="w-full text-xl"
             icon={
               <svg
                 className="w-5 h-5"
@@ -65,7 +79,7 @@ export default function Index() {
               </svg>
             }
           >
-            Start Creating Video
+            Start
           </GradientButton>
         </div>
       </div>

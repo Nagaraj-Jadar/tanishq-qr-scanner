@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useVideo } from "@/contexts/VideoContext";
 import { useMutation } from "@tanstack/react-query";
 import { submitVideoMessage } from "@/lib/api";
@@ -8,30 +8,62 @@ import BackgroundGradients from "@/components/BackgroundGradients";
 
 interface FormValues {
   name: string;
-  phone: string;
   message: string;
 }
 
 interface FormErrors {
   name?: string;
-  phone?: string;
   message?: string;
 }
 
 export default function UserForm() {
   const navigate = useNavigate();
-  const { recordedVideoUrl, recordedVideoBlob } = useVideo();
+  const [searchParams] = useSearchParams();
+  const { recordedVideoUrl, recordedVideoBlob, qrId: contextQrId, setQrId } = useVideo();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const { qrId } = useVideo();
+
+  // Multi-source qrId recovery (for mobile browser context loss)
+  const urlQrId = searchParams.get('qrId');
+  const storageQrId = sessionStorage.getItem('greeting_qrId');
+  const qrId = contextQrId || urlQrId || storageQrId;
+
+  // Debug logging
+  useEffect(() => {
+    console.log('qrId sources:', {
+      context: contextQrId,
+      url: urlQrId,
+      storage: storageQrId,
+      final: qrId
+    });
+  }, [contextQrId, urlQrId, storageQrId, qrId]);
+
+  // Sync qrId from URL/storage back to context
+  useEffect(() => {
+    if (qrId && !contextQrId) {
+      setQrId(qrId);
+    }
+    // Save to sessionStorage as backup
+    if (qrId) {
+      sessionStorage.setItem('greeting_qrId', qrId);
+    }
+  }, [qrId, contextQrId, setQrId]);
 
   const [formData, setFormData] = useState<FormValues>({
     name: "",
-    phone: "",
     message: "",
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string>("");
+
+  // Text sanitization for mobile input
+  const sanitizeText = (text: string): string => {
+    return text
+      .trim()
+      .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F]/g, '') // Remove control chars
+      .replace(/\s+/g, ' '); // Normalize whitespace
+  };
   // use react-query for submission
   const mutation = useMutation<any, Error, FormValues>({
     mutationFn: (data: FormValues) => submitVideoMessage({ ...data, qrId }, recordedVideoBlob),
@@ -46,20 +78,31 @@ export default function UserForm() {
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
+    setSubmitError(""); // Clear previous submit error
+
+    // QR ID VALIDATION - Check first!
+    if (!qrId || qrId === 'null' || qrId === 'undefined') {
+      setSubmitError("Session expired. Please scan the QR code again.");
+      return false;
+    }
+
+    // VIDEO VALIDATION - Check video exists!
+    if (!recordedVideoBlob) {
+      setSubmitError("Please record a video before submitting.");
+      return false;
+    }
+
+    // Check video size
+    if (recordedVideoBlob.size < 1024) { // Less than 1KB
+      setSubmitError("Video appears to be invalid. Please record again.");
+      return false;
+    }
 
     // Name validation
     if (!formData.name.trim()) {
       newErrors.name = "Name is required";
     } else if (formData.name.trim().length < 2) {
       newErrors.name = "Name must be at least 2 characters";
-    }
-
-    // Phone validation
-    const phoneRegex = /^[+]?[1-9][\d\s\-\(\)]{8,15}$/;
-    if (!formData.phone.trim()) {
-      newErrors.phone = "Phone number is required";
-    } else if (!phoneRegex.test(formData.phone.trim())) {
-      newErrors.phone = "Please enter a valid phone number";
     }
 
     // Message validation
@@ -79,25 +122,43 @@ export default function UserForm() {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+    // Clear submit error when user starts typing
+    if (submitError) {
+      setSubmitError("");
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(""); // Clear previous errors
 
     if (!validateForm()) {
       return;
     }
 
     try {
-      await mutation.mutateAsync(formData as FormValues);
+      // Sanitize inputs before sending
+      const sanitizedData = {
+        name: sanitizeText(formData.name),
+        message: sanitizeText(formData.message),
+      };
+      
+      console.log("Original data:", formData);
+      console.log("Sanitized data:", sanitizedData);
+      
+      await mutation.mutateAsync(sanitizedData as FormValues);
+      
       // On success, navigate to video message
       navigate("/video-message", {
-        state: { name: formData.name, message: formData.message },
+        state: { name: sanitizedData.name, message: sanitizedData.message },
       });
     } catch (error) {
       console.error("Submission error:", error);
-      // Optionally set form-level error here
-      setErrors((prev) => ({ ...prev, message: "Failed to submit. Please try again." }));
+      // Show error to user (not just console)
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : "Failed to submit. Please try again.";
+      setSubmitError(errorMessage);
     }
   };
 
@@ -125,15 +186,22 @@ export default function UserForm() {
       <div className="relative z-10 flex flex-col items-center px-6 pt-4">
         {/* Logo */}
         <div className="mb-4">
-          <TanishqLogo className="w-11 h-7 text-tanishq-primary-400" />
+          <TanishqLogo className="w-20 h-15 text-tanishq-primary-400" />
         </div>
 
         {/* Form container */}
         <div className="w-full max-w-[338px] space-y-4">
           {/* Heading */}
-          <h1 className="text-lg text-center text-tanishq-primary-500 font-fraunces font-normal leading-[127%] tracking-[-0.18px] max-w-[319px] mx-auto mb-6">
+          <h1 className="text-lg sm:text-xl text-center text-tanishq-primary-500 font-fraunces font-normal leading-[128%] tracking-[-0.36px] max-w-[280px] sm:max-w-[320px] mx-auto mb-6 px-4">
             Let them know it's from you—complete the form.
           </h1>
+
+          {/* Global submit error message */}
+          {submitError && (
+            <div className="p-4 mb-4 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-red-600 text-sm font-medium text-center">{submitError}</p>
+            </div>
+          )}
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -169,38 +237,6 @@ export default function UserForm() {
               )}
             </div>
 
-            {/* Phone input */}
-            <div className="space-y-1">
-              <div
-                className={`flex items-center gap-3 px-5 py-3 border rounded-full ${errors.phone ? "border-red-500" : "border-tanishq-primary-400"
-                  }`}
-              >
-                <svg
-                  className="w-4 h-4 text-tanishq-neutral-600 flex-shrink-0"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                >
-                  <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M2.60431 1.78373L1.63481 2.02614C1.70508 3.8421 2.07912 5.50996 2.70987 6.99239L4.36164 5.01363C4.63686 4.65952 4.65998 4.61475 4.67134 4.58352C4.69065 4.53037 4.6986 4.47378 4.69479 4.41738C4.69251 4.38388 4.68245 4.33378 4.51118 3.9054L3.93454 2.46384C3.81803 2.17267 3.74711 1.99686 3.68399 1.86854C3.65478 1.80911 3.63401 1.77429 3.61997 1.75358C3.60748 1.73517 3.60131 1.72932 3.60058 1.72861C3.54387 1.67477 3.47279 1.63841 3.39596 1.62399C3.39498 1.62379 3.38655 1.62218 3.36431 1.62285C3.33932 1.62361 3.29892 1.62718 3.2336 1.63827C3.09267 1.66223 2.90857 1.70767 2.60431 1.78373ZM3.51393 8.56138L5.61641 6.04268C5.62242 6.03552 5.62826 6.02825 5.63402 6.02087C5.65 6.00031 5.66607 5.97977 5.68205 5.95922C5.88335 5.70145 6.08579 5.44227 6.19646 5.13777C6.29301 4.87207 6.33293 4.5891 6.31378 4.30705C6.29171 3.9838 6.16895 3.67873 6.04692 3.3753C6.03719 3.35111 6.02745 3.32693 6.01779 3.30274L5.43118 1.83628C5.32789 1.578 5.23402 1.34332 5.14006 1.1523C5.03864 0.946047 4.91183 0.73607 4.71807 0.552056C4.43474 0.282866 4.07961 0.101286 3.69543 0.0291567C3.43279 -0.020149 3.18833 -3.28245e-06 2.96172 0.0385034C2.7519 0.0741703 2.50662 0.135492 2.23676 0.202972C2.22816 0.205138 2.21948 0.207305 2.2108 0.209479L0.614525 0.60859C0.253306 0.698894 0 1.02342 0 1.39571C0 4.17805 0.638785 6.70777 1.80918 8.85273C1.8138 8.8615 1.81859 8.87026 1.82354 8.87894C2.43887 10.0008 3.20001 11.017 4.09146 11.9084C5.10022 12.9172 6.26867 13.7591 7.56928 14.4117C7.57886 14.4167 7.58843 14.4215 7.59817 14.4261C9.64367 15.4466 12.0146 16 14.6045 16C14.9769 16 15.3014 15.7465 15.3917 15.3853L15.7905 13.789L15.797 13.7631C15.8645 13.4932 15.9258 13.248 15.9615 13.0381C16 12.8115 16.0201 12.567 15.9708 12.3044C15.8987 11.9202 15.7171 11.5652 15.4479 11.2818C15.2639 11.088 15.0539 10.9612 14.8477 10.8598C14.6567 10.7658 14.422 10.6719 14.1637 10.5687L12.8523 10.0441C12.8246 10.033 12.7968 10.0218 12.769 10.0106C12.424 9.87179 12.0776 9.73232 11.7143 9.72112C11.3977 9.71147 11.0832 9.77597 10.796 9.90968C10.4664 10.063 10.203 10.3276 9.94058 10.5912C9.9202 10.6117 9.89983 10.6321 9.87944 10.6525L7.80133 12.6979C6.84912 12.1638 5.99086 11.5129 5.23897 10.761C4.58371 10.1059 4.00529 9.36989 3.51393 8.56138ZM9.36491 13.4357C10.7564 13.9784 12.3024 14.3005 13.9739 14.3652L14.2162 13.3956C14.2923 13.0913 14.3377 12.9071 14.3617 12.7662C14.3728 12.7009 14.3764 12.6605 14.3771 12.6355C14.3778 12.6133 14.3762 12.6049 14.376 12.6039C14.3616 12.5271 14.3252 12.456 14.2714 12.3993C14.2709 12.3988 14.2652 12.3926 14.2464 12.3798C14.2257 12.3658 14.1909 12.345 14.1314 12.3158C14.0031 12.2527 13.8273 12.1818 13.5361 12.0653L12.2497 11.5507C11.76 11.3549 11.7016 11.3442 11.6644 11.3431C11.6011 11.3411 11.5382 11.354 11.4808 11.3808C11.447 11.3965 11.3975 11.4293 11.0246 11.8022L11.0201 11.8068L9.36491 13.4357Z"
-                    fill="currentColor"
-                  />
-                </svg>
-                <input
-                  type="tel"
-                  placeholder="Type your phone number here"
-                  value={formData.phone}
-                  onChange={(e) => handleInputChange("phone", e.target.value)}
-                  className={`flex-1 bg-transparent font-ibm-plex-sans text-sm font-normal leading-[127%] tracking-[-0.14px] outline-none placeholder:text-tanishq-neutral-500 ${errors.phone ? "text-red-600" : "text-tanishq-neutral-500"
-                    }`}
-                />
-              </div>
-              {errors.phone && (
-                <p className="text-red-500 text-xs px-5">{errors.phone}</p>
-              )}
-            </div>
-
             {/* Message textarea */}
             <div className="space-y-1">
               <div
@@ -215,7 +251,7 @@ export default function UserForm() {
                 </svg>
 
                 <textarea
-                  placeholder="Type my custom message here"
+                  placeholder="Type your custom message"
                   value={formData.message}
                   onChange={(e) => handleInputChange("message", e.target.value)}
                   rows={3}
