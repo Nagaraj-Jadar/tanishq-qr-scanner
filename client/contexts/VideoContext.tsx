@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, ReactNode } from "react";
+import { isValidGreetingId, cleanInvalidStoredGreetingIds } from "@/lib/validation";
 
 interface VideoContextType {
   recordedVideoBlob: Blob | null;
@@ -7,6 +8,8 @@ interface VideoContextType {
   setRecordedVideoUrl: (url: string | null) => void;
   qrId: string | null;
   setQrId: (id: string | null) => void;
+  greetingId: string | null;
+  setGreetingId: (id: string | null) => void;
 }
 
 const VideoContext = createContext<VideoContextType | undefined>(undefined);
@@ -18,25 +21,65 @@ export function VideoProvider({ children }: { children: ReactNode }) {
   // Initialize qrId from localStorage if available (mobile browser recovery)
   const [qrId, setQrIdState] = useState<string | null>(() => {
     try {
-      return localStorage.getItem('greeting_qrId');
+      // Clean invalid IDs from storage first
+      cleanInvalidStoredGreetingIds();
+      
+      const stored = localStorage.getItem('greeting_qrId');
+      // Validate stored value before using it
+      if (stored && isValidGreetingId(stored)) {
+        return stored;
+      }
+      return null;
     } catch {
       return null;
     }
   });
 
-  // Enhanced setQrId with localStorage persistence
+  // Initialize greetingId from localStorage if available
+  const [greetingId, setGreetingIdState] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('greeting_uniqueId');
+    } catch {
+      return null;
+    }
+  });
+
+  // Enhanced setQrId with localStorage persistence and validation
   const setQrId = (id: string | null) => {
+    // Validate qrId using the validation utility
+    if (id && !isValidGreetingId(id)) {
+      console.error('Invalid qrId rejected:', id);
+      return; // Don't set invalid IDs
+    }
+    
     setQrIdState(id);
     try {
       if (id) {
         localStorage.setItem('greeting_qrId', id);
         sessionStorage.setItem('greeting_qrId', id);
+        console.log('Valid qrId stored:', id);
       } else {
         localStorage.removeItem('greeting_qrId');
         sessionStorage.removeItem('greeting_qrId');
       }
     } catch (error) {
       console.error('Failed to persist qrId:', error);
+    }
+  };
+
+  // Enhanced setGreetingId with localStorage persistence
+  const setGreetingId = (id: string | null) => {
+    setGreetingIdState(id);
+    try {
+      if (id) {
+        localStorage.setItem('greeting_uniqueId', id);
+        sessionStorage.setItem('greeting_uniqueId', id);
+      } else {
+        localStorage.removeItem('greeting_uniqueId');
+        sessionStorage.removeItem('greeting_uniqueId');
+      }
+    } catch (error) {
+      console.error('Failed to persist greetingId:', error);
     }
   };
 
@@ -49,6 +92,8 @@ export function VideoProvider({ children }: { children: ReactNode }) {
         setRecordedVideoUrl,
         qrId,
         setQrId,
+        greetingId,
+        setGreetingId,
       }}
     >
       {children}

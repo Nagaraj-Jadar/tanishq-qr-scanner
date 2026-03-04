@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
 import { useVideo } from "@/contexts/VideoContext";
+import { isValidGreetingId } from "@/lib/validation";
 import TanishqLogo from "@/components/TanishqLogo";
 import GradientButton from "@/components/GradientButton";
 import BackgroundGradients from "@/components/BackgroundGradients";
@@ -15,8 +16,15 @@ export default function Index() {
 
   useEffect(() => {
     if (qrId) {
-      // Set qrId in context so it's available in UserForm
-      setQrId(qrId);
+      // Validate that qrId is a proper greeting ID using validation utility
+      if (isValidGreetingId(qrId)) {
+        // Set qrId in context so it's available in UserForm
+        setQrId(qrId);
+        console.log("Valid qrId set:", qrId);
+      } else {
+        console.warn("Invalid qrId detected:", qrId);
+        // Don't set invalid qrId
+      }
     }
   }, [qrId, setQrId]);
 
@@ -53,15 +61,15 @@ export default function Index() {
         </div>
 
         {/* Description text */}
-        <p className="text-sm sm:text-base text-center text-tanishq-primary-500 font-ibm-plex-sans font-normal leading-[148%] tracking-[-0.32px] max-w-[280px] sm:max-w-[291px] mb-8 sm:mb-12">
+        <p className="text-sm sm:text-base text-center text-tanishq-primary-500 font-ibm-plex-sans font-normal leading-[148%] tracking-[-0.32px] max-w-[280px] sm:max-w-[291px] mb-6 sm:mb-8">
           Express your love and heartfelt emotions to those who matter most.
         </p>
 
         {/* CTA Button */}
-        <div className="w-full max-w-[292px] px-4">
+        <div className="px-4">
           <GradientButton
             onClick={handleStartCreating}
-            className="w-full text-xl"
+            className="text-sm sm:text-base px-6 sm:px-8 py-2 sm:py-2.5"
             icon={
               <svg
                 className="w-5 h-5"

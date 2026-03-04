@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { VideoProvider } from "./contexts/VideoContext";
+import { cleanInvalidStoredGreetingIds } from "./lib/validation";
 import Index from "./pages/Index";
 import Recording from "./pages/Recording";
 import VideoMessage from "./pages/VideoMessage";
@@ -15,6 +16,9 @@ import NotFound from "./pages/NotFound";
 import Scanner from "./pages/Scanner";
 
 const queryClient = new QueryClient();
+
+// Clean invalid greeting IDs from storage on app load
+cleanInvalidStoredGreetingIds();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useVideo } from "@/contexts/VideoContext";
 import { useMutation } from "@tanstack/react-query";
 import { submitVideoMessage } from "@/lib/api";
+import { isValidGreetingId } from "@/lib/validation";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
 
@@ -19,14 +20,23 @@ interface FormErrors {
 export default function UserForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { recordedVideoUrl, recordedVideoBlob, qrId: contextQrId, setQrId } = useVideo();
+  const { recordedVideoUrl, recordedVideoBlob, qrId: contextQrId, setQrId, setGreetingId } = useVideo();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
   // Multi-source qrId recovery (for mobile browser context loss)
   const urlQrId = searchParams.get('qrId');
   const storageQrId = sessionStorage.getItem('greeting_qrId');
-  const qrId = contextQrId || urlQrId || storageQrId;
+  
+  // Get valid qrId from available sources using validation utility
+  const getValidQrId = (): string | null => {
+    if (isValidGreetingId(contextQrId)) return contextQrId;
+    if (isValidGreetingId(urlQrId)) return urlQrId;
+    if (isValidGreetingId(storageQrId)) return storageQrId;
+    return null;
+  };
+  
+  const qrId = getValidQrId();
 
   // Debug logging
   useEffect(() => {
@@ -34,17 +44,19 @@ export default function UserForm() {
       context: contextQrId,
       url: urlQrId,
       storage: storageQrId,
-      final: qrId
+      final: qrId,
+      isValid: isValidGreetingId(qrId)
     });
   }, [contextQrId, urlQrId, storageQrId, qrId]);
 
-  // Sync qrId from URL/storage back to context
+  // Sync qrId from URL/storage back to context (only if valid)
   useEffect(() => {
-    if (qrId && !contextQrId) {
+    if (qrId && !contextQrId && isValidGreetingId(qrId)) {
       setQrId(qrId);
+      console.log('Setting valid qrId to context:', qrId);
     }
-    // Save to sessionStorage as backup
-    if (qrId) {
+    // Save to sessionStorage as backup (only if valid)
+    if (qrId && isValidGreetingId(qrId)) {
       sessionStorage.setItem('greeting_qrId', qrId);
     }
   }, [qrId, contextQrId, setQrId]);
@@ -81,8 +93,8 @@ export default function UserForm() {
     setSubmitError(""); // Clear previous submit error
 
     // QR ID VALIDATION - Check first!
-    if (!qrId || qrId === 'null' || qrId === 'undefined') {
-      setSubmitError("Session expired. Please scan the QR code again.");
+    if (!qrId || qrId === 'null' || qrId === 'undefined' || qrId.includes('http') || qrId.includes('/')) {
+      setSubmitError("Invalid session. Please scan a valid QR code with a greeting ID.");
       return false;
     }
 
@@ -136,6 +148,14 @@ export default function UserForm() {
       return;
     }
 
+    // Validate qrId before submission
+    if (!qrId || !isValidGreetingId(qrId)) {
+      const errorMsg = 'Invalid session. Please scan a valid QR code with a greeting ID.';
+      console.error(errorMsg, { qrId });
+      setSubmitError(errorMsg);
+      return;
+    }
+
     try {
       // Sanitize inputs before sending
       const sanitizedData = {
@@ -145,12 +165,24 @@ export default function UserForm() {
       
       console.log("Original data:", formData);
       console.log("Sanitized data:", sanitizedData);
+      console.log("Submitting with qrId:", qrId);
       
-      await mutation.mutateAsync(sanitizedData as FormValues);
+      const response = await mutation.mutateAsync(sanitizedData as FormValues);
       
-      // On success, navigate to video message
+      // Save greeting ID if returned by API, otherwise use qrId
+      const uniqueId = response.id || qrId;
+      if (uniqueId) {
+        setGreetingId(uniqueId);
+        console.log("Greeting ID saved:", uniqueId, response.id ? "(from API)" : "(using qrId)");
+      }
+      
+      // On success, navigate to video message with greetingId in state
       navigate("/video-message", {
-        state: { name: sanitizedData.name, message: sanitizedData.message },
+        state: { 
+          name: sanitizedData.name, 
+          message: sanitizedData.message,
+          greetingId: uniqueId  // Pass greetingId in navigation state as backup
+        },
       });
     } catch (error) {
       console.error("Submission error:", error);

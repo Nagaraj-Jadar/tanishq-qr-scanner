@@ -112,9 +112,23 @@ export default function Recording() {
       setMediaRecorder(null);
 
       // Navigate to next step after recording is complete
-      // Pass qrId via URL to prevent loss on mobile
+      // Pass qrId via URL to prevent loss on mobile (only if valid)
       setTimeout(() => {
-        navigate(`/form?qrId=${encodeURIComponent(qrId || '')}`);
+        // Validate qrId before passing - must not contain URLs or paths
+        const isValidQrId = qrId && 
+                           !qrId.includes('http://') && 
+                           !qrId.includes('https://') && 
+                           !qrId.includes('/') &&
+                           qrId !== 'null' &&
+                           qrId !== 'undefined';
+        
+        if (isValidQrId) {
+          console.log('Navigating with valid qrId:', qrId);
+          navigate(`/form?qrId=${encodeURIComponent(qrId)}`);
+        } else {
+          console.warn('Invalid qrId detected, navigating without it:', qrId);
+          navigate('/form');
+        }
       }, 1000);
     }
   };
@@ -223,15 +237,15 @@ export default function Recording() {
         <button
           onClick={handleToggleRecording}
           disabled={!stream}
-          className="flex items-center justify-center w-[72px] h-[72px] rounded-full bg-white border-[3px] border-tanishq-primary-600 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200"
+          className="flex items-center justify-center w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white border-2 border-tanishq-primary-600 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200"
         >
           {!mediaRecorder || mediaRecorder.state === "inactive" ? (
-            // Record icon - larger and more prominent
-            <div className="w-7 h-7 bg-red-500 rounded-full"></div>
+            // Record icon
+            <div className="w-4 h-4 sm:w-5 sm:h-5 bg-red-500 rounded-full"></div>
           ) : isRecording ? (
-            // Pause icon - clean and simple
+            // Pause icon
             <svg
-              className="w-9 h-9 text-tanishq-primary-600"
+              className="w-5 h-5 sm:w-6 sm:h-6 text-tanishq-primary-600"
               viewBox="0 0 24 24"
               fill="none"
             >
@@ -239,9 +253,9 @@ export default function Recording() {
               <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>
             </svg>
           ) : (
-            // Resume/Play icon - clean and simple
+            // Resume/Play icon
             <svg
-              className="w-8 h-8 text-tanishq-primary-600 ml-1"
+              className="w-5 h-5 sm:w-6 sm:h-6 text-tanishq-primary-600 ml-0.5"
               viewBox="0 0 24 24"
               fill="none"
             >
@@ -257,10 +271,10 @@ export default function Recording() {
         <button
           onClick={handleStopRecording}
           disabled={!mediaRecorder || mediaRecorder.state === "inactive"}
-          className="flex items-center justify-center w-[72px] h-[72px] rounded-full bg-white border-[3px] border-tanishq-primary-600 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200"
+          className="flex items-center justify-center w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white border-2 border-tanishq-primary-600 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md hover:scale-105 active:scale-95 transition-all duration-200"
         >
           <svg
-            className="w-7 h-7 text-tanishq-primary-600"
+            className="w-4 h-4 sm:w-5 sm:h-5 text-tanishq-primary-600"
             viewBox="0 0 24 24"
             fill="none"
           >
