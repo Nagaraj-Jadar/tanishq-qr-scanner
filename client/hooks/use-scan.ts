@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { extractGreetingId, isValidGreetingId } from "@/lib/validation";
+import { fetchGreetingData } from "@/lib/api";
 
 /**
  * Fetch metadata for a scanned QR code.
@@ -29,25 +30,11 @@ export function useHandleScan() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { setQrId, setRecordedVideoUrl } = useVideo();
-  const prefetch = async (qrData?: string | null) => {
-    if (!qrData) return;
+  const prefetch = async (qrData: string) => {
     return await qc.fetchQuery({
       queryKey: ["qr", qrData],
-      queryFn: async () => {
-        // Use /data endpoint instead of /view (which now redirects)
-        const res = await axios.get(
-          `https://celebrations.tanishq.co.in/greetings/${qrData}/data`,
-        );
-        return res.data;
-      },
+      queryFn: () => fetchGreetingData(qrData),
     });
-  };
-
-  const fetchVideoUrl = async (greetingId: string) => {
-    const res = await axios.get(
-      `https://celebrations.tanishq.co.in/greetings/${greetingId}/video-url`,
-    );
-    return res.data;
   };
 
   return async function handleStartCreating(qrData?: string | null) {
@@ -74,9 +61,7 @@ export function useHandleScan() {
           // Navigate to greeting page with QR data in URL params for auto-start flow
           navigate(`/create-video?qrId=${encodeURIComponent(qrId)}&autoStart=true`);
         } else {
-          // Fetch fresh signed video URL
-          const videoData = await fetchVideoUrl(qrId);
-          setRecordedVideoUrl(videoData.videoUrl);
+          setRecordedVideoUrl(res.videoUrl ?? null);
           navigate("/video-message", {
             state: { name: res.name, message: res.message, greetingId: qrId },
           });

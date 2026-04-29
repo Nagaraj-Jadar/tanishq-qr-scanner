@@ -8,6 +8,14 @@ export interface VideoMessageResponse {
   id?: string;
   status: string;
   message?: string;
+  videoUrl?: string;
+}
+
+export interface GreetingData {
+  name?: string;
+  message?: string;
+  videoUrl?: string;
+  hasVideo?: boolean;
 }
 
 export interface ShareData {
@@ -89,6 +97,21 @@ export async function submitVideoMessage(
     }
     throw err;
   }
+}
+
+/**
+ * Fetch greeting display data, including the backend-issued signed video URL.
+ */
+export async function fetchGreetingData(greetingId: string): Promise<GreetingData> {
+  if (!greetingId) {
+    throw new Error("Greeting ID is required");
+  }
+
+  const res = await axios.get<GreetingData>(
+    `https://celebrations.tanishq.co.in/greetings/${encodeURIComponent(greetingId)}/data`,
+  );
+
+  return res.data;
 }
 
 /**

@@ -4,55 +4,95 @@ import { useVideo } from "@/contexts/VideoContext";
 import TanishqLogo from "@/components/TanishqLogo";
 import BackgroundGradients from "@/components/BackgroundGradients";
 import ShareButton from "@/components/ShareButton";
-import axios from "axios";
+import { fetchGreetingData } from "@/lib/api";
 
 export default function VideoMessage() {
   const navigate = useNavigate();
   const { recordedVideoUrl, recordedVideoBlob, greetingId: contextGreetingId, setGreetingId, setRecordedVideoUrl } = useVideo();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { name: stateName, message: stateMessage, greetingId: stateGreetingId } = location.state || {};
+  const { name: stateName, message: stateMessage, greetingId: stateGreetingId, videoUrl: stateVideoUrl } = location.state || {};
   
-  // State for fetched data (when coming from shared link redirect)
+  // State for fetched data from the backend.
   const [fetchedData, setFetchedData] = useState<{ name?: string; message?: string } | null>(null);
+  const [videoUrl, setVideoUrl] = useState<string | null>(stateVideoUrl || null);
   const [isLoading, setIsLoading] = useState(false);
+  const [pageError, setPageError] = useState<string | null>(null);
   
   // Get greetingId from URL params, state, or context (priority: URL > state > context)
   const urlGreetingId = searchParams.get('greetingId');
   const greetingId = urlGreetingId || stateGreetingId || contextGreetingId;
   
-  // Use data from state first, then fetched data
-  const name = stateName || fetchedData?.name;
-  const message = stateMessage || fetchedData?.message;
+  // Use backend data first, with navigation state as a fast fallback.
+  const name = fetchedData?.name || stateName;
+  const message = fetchedData?.message || stateMessage;
+  const displayName = name || "Someone";
 
-  // Fetch greeting data when coming from shared link redirect (URL has greetingId but no state)
+  // Keep local previews working when there is no greeting ID to fetch.
   useEffect(() => {
-    const fetchGreetingData = async () => {
-      if (urlGreetingId && !stateName && !stateMessage) {
-        setIsLoading(true);
-        try {
-          // Fetch greeting data from /data endpoint
-          const dataRes = await axios.get(
-            `https://celebrations.tanishq.co.in/greetings/${urlGreetingId}/data`
-          );
-          setFetchedData({ name: dataRes.data.name, message: dataRes.data.message });
-          
-          // Fetch video URL
-          const videoRes = await axios.get(
-            `https://celebrations.tanishq.co.in/greetings/${urlGreetingId}/video-url`
-          );
-          setRecordedVideoUrl(videoRes.data.videoUrl);
-          setGreetingId(urlGreetingId);
-        } catch (error) {
-          console.error('Failed to fetch greeting data:', error);
-          navigate('/');
-        } finally {
+    if (!greetingId && recordedVideoUrl) {
+      setVideoUrl(recordedVideoUrl);
+    }
+  }, [greetingId, recordedVideoUrl]);
+
+  // Fetch greeting data for any greeting ID and use the signed videoUrl returned by the backend.
+  useEffect(() => {
+    let isCurrent = true;
+
+    const loadGreetingData = async () => {
+      if (!greetingId) {
+        return;
+      }
+
+      setIsLoading(true);
+      setPageError(null);
+
+      try {
+        const data = await fetchGreetingData(greetingId);
+        if (!isCurrent) {
+          return;
+        }
+
+        setFetchedData({ name: data.name, message: data.message });
+
+        const signedVideoUrl = data.videoUrl || stateVideoUrl;
+
+        if (!signedVideoUrl) {
+          setVideoUrl(null);
+          setRecordedVideoUrl(null);
+          setPageError("This greeting does not have a playable video link yet.");
+          return;
+        }
+
+        setVideoUrl(signedVideoUrl);
+        setRecordedVideoUrl(signedVideoUrl);
+        setGreetingId(greetingId);
+      } catch (error) {
+        if (!isCurrent) {
+          return;
+        }
+
+        console.error("Failed to fetch greeting data:", error);
+        if (stateVideoUrl) {
+          setVideoUrl(stateVideoUrl);
+          setRecordedVideoUrl(stateVideoUrl);
+        } else {
+          setVideoUrl(null);
+          setPageError("We could not load this greeting. Please check the link and try again.");
+        }
+      } finally {
+        if (isCurrent) {
           setIsLoading(false);
         }
       }
     };
-    fetchGreetingData();
-  }, [urlGreetingId, stateName, stateMessage, setRecordedVideoUrl, setGreetingId, navigate]);
+
+    loadGreetingData();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [greetingId, stateVideoUrl]);
 
   // Sync greetingId from state to context if needed
   useEffect(() => {
@@ -71,12 +111,12 @@ export default function VideoMessage() {
     console.log('VideoMessage - Will show share button:', !!greetingId);
   }, [urlGreetingId, contextGreetingId, stateGreetingId, greetingId]);
 
-  // Redirect if no video URL is available and not loading from URL
+  // Redirect if no video URL is available and there is no greeting ID to fetch.
   useEffect(() => {
-    if (!recordedVideoUrl && !recordedVideoBlob && !urlGreetingId && !isLoading) {
+    if (!videoUrl && !recordedVideoBlob && !greetingId && !isLoading) {
       navigate("/");
     }
-  }, [recordedVideoUrl, recordedVideoBlob, urlGreetingId, isLoading, navigate]);
+  }, [videoUrl, recordedVideoBlob, greetingId, isLoading, navigate]);
 
   // Dynamic font size based on message length
   const getMessageFontSize = () => {
@@ -114,26 +154,30 @@ export default function VideoMessage() {
       <div className="relative z-10 flex flex-col items-center px-4 sm:px-6 flex-1 min-h-0">
         {/* Title */}
         <h1 className="text-base sm:text-lg md:text-xl text-center text-tanishq-primary-500 font-fraunces font-normal leading-[128%] tracking-[-0.4px] capitalize max-w-[280px] sm:max-w-[300px] mb-2 flex-shrink-0">
-          {name} Just Shared Something Special—Just For You!
+          {displayName} Just Shared Something Special - Just For You!
         </h1>
 
         {/* Video - Dynamic sizing to fit viewport */}
         <div className="relative w-full max-w-[250px] sm:max-w-[280px] md:max-w-[320px] flex-1 min-h-0 max-h-[60vh] mb-2">
           <div className="w-full h-full relative z-10 rounded-[20px] sm:rounded-[25px] overflow-hidden bg-black shadow-xl" style={{ aspectRatio: '9/16', maxHeight: '100%', margin: '0 auto' }}>
-            {recordedVideoUrl ? (
+            {videoUrl && !pageError ? (
               <video
-                src={recordedVideoUrl}
+                src={videoUrl}
                 className="w-full h-full object-cover"
                 controls
                 autoPlay
                 playsInline
                 controlsList="nodownload"
                 title="Video message"
+                onError={() => {
+                  setVideoUrl(null);
+                  setPageError("We could not play this video. The secure link may have expired.");
+                }}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-tanishq-primary-25">
                 <p className="text-tanishq-primary-500 text-center px-4">
-                  Loading video...
+                  {pageError || "Loading video..."}
                 </p>
               </div>
             )}

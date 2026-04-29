@@ -20,7 +20,7 @@ interface FormErrors {
 export default function UserForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { recordedVideoUrl, recordedVideoBlob, qrId: contextQrId, setQrId, setGreetingId } = useVideo();
+  const { recordedVideoUrl, recordedVideoBlob, qrId: contextQrId, setQrId, setGreetingId, setRecordedVideoUrl } = useVideo();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -175,13 +175,18 @@ export default function UserForm() {
         setGreetingId(uniqueId);
         console.log("Greeting ID saved:", uniqueId, response.id ? "(from API)" : "(using qrId)");
       }
+
+      if (response.videoUrl) {
+        setRecordedVideoUrl(response.videoUrl);
+      }
       
       // On success, navigate to video message with greetingId in state
       navigate("/video-message", {
         state: { 
           name: sanitizedData.name, 
           message: sanitizedData.message,
-          greetingId: uniqueId  // Pass greetingId in navigation state as backup
+          greetingId: uniqueId,  // Pass greetingId in navigation state as backup
+          videoUrl: response.videoUrl,
         },
       });
     } catch (error) {
@@ -351,10 +356,10 @@ export default function UserForm() {
           <button
             type="button"
             onClick={handleCancel}
-            className="flex items-center justify-center gap-2 px-4 py-3 border border-tanishq-primary-400 bg-tanishq-primary-25 rounded-[80px] text-tanishq-primary-900 font-fraunces text-lg sm:text-xl font-normal leading-[128%] tracking-[-0.4px] hover:bg-tanishq-primary-25/80 transition-colors flex-1"
+            className="flex items-center justify-center gap-3 pl-5 pr-1.5 py-3 border border-tanishq-primary-400 bg-tanishq-primary-25 rounded-[80px] text-tanishq-primary-900 text-lg font-normal leading-[128%] tracking-[-0.4px] hover:bg-tanishq-primary-25/80 transition-all hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] flex-1"
           >
-            Cancel
-            <div className="w-8 h-8 rounded-full flex items-center justify-center">
+            <span className="font-fraunces">Cancel</span>
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-tanishq-primary-100">
               <svg className="w-4 h-4" viewBox="0 0 42 42" fill="none">
                 <path
                   d="M13.8874 14.3874C13.3709 14.904 13.3709 15.7414 13.8874 16.258L18.6294 21L13.8874 25.7421C13.3709 26.2586 13.3709 27.0961 13.8874 27.6126C14.4039 28.1291 15.2414 28.1291 15.758 27.6126L20.5 22.8705L25.2421 27.6126C25.7586 28.1291 26.5961 28.1291 27.1126 27.6126C27.6291 27.0961 27.6291 26.2586 27.1126 25.7421L22.3705 21L27.1126 16.258C27.6291 15.7415 27.6291 14.904 27.1126 14.3874C26.596 13.8709 25.7586 13.8709 25.2421 14.3874L20.5 19.1294L15.758 14.3874C15.2414 13.8709 14.4039 13.8709 13.8874 14.3874Z"
@@ -369,16 +374,16 @@ export default function UserForm() {
             type="submit"
             onClick={handleSubmit}
             disabled={mutation.status === "pending"}
-            className="flex items-center justify-center gap-3 px-4 py-3 bg-gradient-to-r from-tanishq-primary-400 to-tanishq-primary-500 rounded-[80px] text-white font-fraunces text-lg font-normal leading-[128%] tracking-[-0.36px] backdrop-blur-[12px] hover:from-tanishq-primary-500 hover:to-tanishq-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex-1"
+            className="flex items-center justify-center gap-3 pl-5 pr-1.5 py-3 bg-gradient-to-r from-tanishq-primary-400 to-tanishq-primary-500 rounded-[80px] text-white text-lg font-normal leading-[128%] tracking-[-0.4px] backdrop-blur-[12px] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex-1"
           >
-            {mutation.status === "pending" ? "Submitting..." : "Submit"}
-            <div className="w-8 h-8 rounded-full bg-tanishq-primary-400 flex items-center justify-center shadow-inner">
+            <span className="font-fraunces">{mutation.status === "pending" ? "Submitting..." : "Submit"}</span>
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-tanishq-primary-400 shadow-inner">
               {mutation.status === "pending" ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
-                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none">
+                <svg className="w-5 h-5" viewBox="0 0 21 20" fill="none">
                   <path
-                    d="M7.5 5L12.5 10L7.5 15"
+                    d="M8 5L13 10L8 15"
                     stroke="white"
                     strokeWidth="1.5"
                     strokeLinecap="round"
