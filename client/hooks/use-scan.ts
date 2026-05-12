@@ -1,7 +1,7 @@
 import { useVideo } from "@/contexts/VideoContext";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { apiClient } from "@/config/api";
 import { extractGreetingId, isValidGreetingId } from "@/lib/validation";
 import { fetchGreetingData } from "@/lib/api";
 
@@ -13,7 +13,7 @@ export function useScanMetadata(qrData?: string | null) {
   return useQuery({
     queryKey: ["qr", qrData],
     queryFn: async () => {
-      const res = await axios.get(
+      const res = await apiClient.get(
         `/api/qr?data=${encodeURIComponent(qrData ?? "")}`,
       );
       return res.data;
@@ -29,7 +29,7 @@ export function useScanMetadata(qrData?: string | null) {
 export function useHandleScan() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { setQrId, setRecordedVideoUrl } = useVideo();
+  const { setQrId } = useVideo();
   const prefetch = async (qrData: string) => {
     return await qc.fetchQuery({
       queryKey: ["qr", qrData],
@@ -41,8 +41,8 @@ export function useHandleScan() {
     console.log("Scanned QR Data:", qrData);
     if (qrData) {
       try {
-        // Extract QR ID from the scanned URL using validation utility
-        // Expected format: https://celebrations.tanishq.co.in/qr?id=GREETING_1769840132546
+        // Extract QR ID from a scanned QR URL using the validation utility.
+        // Expected format: https://your-host.example/qr?id=GREETING_1769840132546
         const qrId = extractGreetingId(qrData);
         
         console.log("Extracted qrId:", qrId);
@@ -61,9 +61,13 @@ export function useHandleScan() {
           // Navigate to greeting page with QR data in URL params for auto-start flow
           navigate(`/create-video?qrId=${encodeURIComponent(qrId)}&autoStart=true`);
         } else {
-          setRecordedVideoUrl(res.videoUrl ?? null);
-          navigate("/video-message", {
-            state: { name: res.name, message: res.message, greetingId: qrId },
+          navigate(`/video-message?greetingId=${encodeURIComponent(qrId)}`, {
+            state: {
+              name: res.name,
+              message: res.message,
+              greetingId: qrId,
+              hasVideo: true,
+            },
           });
         }
       } catch (e) {

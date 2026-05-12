@@ -67,7 +67,7 @@ Open browser console and paste:
 
 ```javascript
 // Simulate scanning a QR code with embedded greeting ID
-const testUrl = 'https://celebrations.tanishq.co.in/qr?id=GREETING_1772426972650';
+const testUrl = 'https://celebrations.tanishq.co.in/qr?id=GREETING_1778218293395';
 
 // Manually extract like the app does
 const urlParams = new URLSearchParams(new URL(testUrl).search);

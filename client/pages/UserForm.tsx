@@ -20,7 +20,7 @@ interface FormErrors {
 export default function UserForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { recordedVideoUrl, recordedVideoBlob, qrId: contextQrId, setQrId, setGreetingId, setRecordedVideoUrl } = useVideo();
+  const { recordedVideoUrl, recordedVideoBlob, qrId: contextQrId, setQrId, setGreetingId } = useVideo();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -176,17 +176,13 @@ export default function UserForm() {
         console.log("Greeting ID saved:", uniqueId, response.id ? "(from API)" : "(using qrId)");
       }
 
-      if (response.videoUrl) {
-        setRecordedVideoUrl(response.videoUrl);
-      }
-      
-      // On success, navigate to video message with greetingId in state
-      navigate("/video-message", {
+      // On success, navigate to video message with greetingId in the URL so playback fetches a fresh signed URL.
+      navigate(`/video-message?greetingId=${encodeURIComponent(uniqueId)}`, {
         state: { 
           name: sanitizedData.name, 
           message: sanitizedData.message,
           greetingId: uniqueId,  // Pass greetingId in navigation state as backup
-          videoUrl: response.videoUrl,
+          hasVideo: true,
         },
       });
     } catch (error) {

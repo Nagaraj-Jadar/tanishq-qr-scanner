@@ -38,8 +38,8 @@ export function isValidGreetingId(qrId: string | null | undefined): boolean {
 /**
  * Extracts greeting ID from a scanned QR code URL
  * Handles various URL formats:
- * - https://celebrations.tanishq.co.in/qr?id=GREETING_123
- * - https://celebrations.tanishq.co.in/greetings/GREETING_123/view
+ * - https://your-host.example/qr?id=GREETING_123
+ * - https://your-host.example/greetings/GREETING_123/view
  * - GREETING_123 (direct ID)
  */
 export function extractGreetingId(qrData: string): string | null {
